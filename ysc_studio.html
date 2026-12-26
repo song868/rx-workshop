@@ -1,0 +1,2408 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>YSC 创作工坊 · 像搭积木一样做视觉小说</title>
+<style>
+:root{
+  --bg:#f3f4fb; --card:#ffffff; --ink:#1f2340; --muted:#6b7194; --line:#e5e8f5;
+  --primary:#6c5ce7; --primary2:#8b7cf6; --accent:#ff6b9d; --ok:#16a36a; --warn:#f59e0b; --danger:#ef4444;
+  --say:#4c97ff; --narr:#5b8def; --show:#9966ff; --hide:#8a7bd8; --bg:#3fbf7f; --bgm:#ff9f1c; --choice:#ff5c8a; --wait:#eab308; --face:#f472b6; --move:#38bdf8;
+  --radius:16px; --shadow:0 6px 22px rgba(54,60,120,.09);
+  font-family:"Segoe UI","Microsoft YaHei","PingFang SC",system-ui,sans-serif;
+}
+*{box-sizing:border-box;}
+html,body{margin:0;height:100%;}
+body{background:radial-gradient(1100px 500px at 8% -10%, #e6e1ff 0%, rgba(230,225,255,0) 60%),radial-gradient(900px 500px at 100% 0%, #ffe3f0 0%, rgba(255,227,240,0) 55%),var(--bg);color:var(--ink);overflow:hidden;}
+button{font:inherit;cursor:pointer;border:none;background:none;color:inherit;}
+input,select,textarea{font:inherit;color:var(--ink);outline:none;}
+input,select,textarea{background:#f7f8fe;border:1.5px solid #dfe3f3;border-radius:10px;padding:8px 10px;transition:border .15s,box-shadow .15s;width:100%;}
+input:focus,select:focus,textarea:focus{border-color:var(--primary2);box-shadow:0 0 0 3px rgba(124,108,246,.16);background:#fff;}
+textarea{resize:vertical;line-height:1.55;}
+/* top bar */
+.topbar{height:56px;display:flex;align-items:center;gap:10px;padding:0 12px;background:linear-gradient(115deg,#4b3fd6 0%,#6c5ce7 45%,#9a6cf0 100%);color:#fff;box-shadow:0 4px 18px rgba(76,60,190,.25);position:relative;z-index:5;}
+.brand{display:flex;align-items:center;gap:9px;min-width:170px;flex-shrink:0;}
+.logo{width:34px;height:34px;border-radius:10px;background:rgba(255,255,255,.2);display:grid;place-items:center;font-size:19px;box-shadow:inset 0 0 0 1px rgba(255,255,255,.25);flex-shrink:0;}
+.brand-title{font-weight:800;font-size:16px;letter-spacing:.4px;line-height:1.15;white-space:nowrap;}
+.brand-sub{font-size:10.5px;opacity:.82;margin-top:2px;white-space:nowrap;}
+.proj-name{display:flex;align-items:center;gap:6px;flex:0 1 240px;max-width:280px;min-width:120px;}
+.proj-name label{font-size:12px;opacity:.85;white-space:nowrap;}
+.proj-name input{background:rgba(255,255,255,.16);border:1.5px solid rgba(255,255,255,.25);color:#fff;font-weight:700;padding:6px 9px;border-radius:10px;min-width:80px;}
+.proj-name input::placeholder{color:rgba(255,255,255,.6);}
+.proj-name input:focus{background:rgba(255,255,255,.24);border-color:#fff;box-shadow:none;}
+.top-actions{margin-left:auto;display:flex;align-items:center;gap:4px;flex-shrink:0;}
+.tb{background:rgba(255,255,255,.14);color:#fff;padding:6px 8px;border-radius:9px;font-size:12px;font-weight:600;display:flex;align-items:center;gap:4px;transition:background .15s,transform .1s;white-space:nowrap;}
+.tb:hover{background:rgba(255,255,255,.27);}
+.tb:active{transform:scale(.97);}
+.tb:disabled{opacity:.4;cursor:not-allowed;}
+/* action bar */
+.actionbar{height:48px;display:flex;align-items:center;gap:12px;padding:0 16px;background:rgba(255,255,255,.8);border-bottom:1px solid var(--line);backdrop-filter:blur(8px);}
+.guide{font-size:12.5px;color:#4a4f78;display:flex;align-items:center;gap:6px;white-space:nowrap;overflow:hidden;}
+.guide b{color:var(--primary);}
+.guide .g-step{background:#eef0ff;border-radius:8px;padding:4px 8px;font-weight:600;}
+.guide .g-arrow{color:#b7bcd8;}
+.deploy-state{font-size:12px;padding:4px 10px;border-radius:999px;background:#eaf9f1;color:#137a50;font-weight:600;white-space:nowrap;display:none;}
+.deploy-state.on{display:inline-block;background:#fff2df;color:#a45807;}
+.main-actions{margin-left:auto;display:flex;align-items:center;gap:8px;}
+.btn{border-radius:11px;padding:9px 14px;font-size:13px;font-weight:700;display:inline-flex;align-items:center;gap:6px;transition:transform .1s,box-shadow .15s,background .15s;white-space:nowrap;border:1.5px solid transparent;}
+.btn:hover{transform:translateY(-1px);}
+.btn:active{transform:translateY(0) scale(.98);}
+.btn.ghost{background:#fff;border-color:#dfe3f3;color:#444a76;}
+.btn.ghost:hover{border-color:#b9b1f5;color:#4b3fd6;background:#f7f5ff;}
+.btn.preview{background:#eef6ff;color:#1d6fd6;border-color:#c9e0ff;}
+.btn.preview:hover{background:#e1efff;}
+.btn.krkr{background:#eafaf4;color:#0f8a63;border-color:#c5eedf;}
+.btn.krkr:hover{background:#daf5ea;}
+.btn.deploy{background:linear-gradient(135deg,#6c5ce7,#8b5cf6);color:#fff;box-shadow:0 5px 14px rgba(108,92,231,.32);}
+.btn.deploy:hover{box-shadow:0 7px 18px rgba(108,92,231,.42);}
+.btn.restore{background:#fff;border-color:#ffd4d4;color:#d64242;}
+.btn.restore:hover{background:#fff4f4;}
+.btn.small{padding:6px 10px;font-size:12px;border-radius:9px;}
+.btn.primary{background:linear-gradient(135deg,#6c5ce7,#8b5cf6);color:#fff;box-shadow:0 5px 14px rgba(108,92,231,.3);}
+.btn.big{padding:13px 22px;font-size:15px;border-radius:14px;}
+/* workspace */
+.workspace{display:grid;grid-template-columns:188px minmax(320px,1fr) 420px;gap:12px;padding:12px;height:calc(100vh - 104px);min-height:0;}
+.card{background:var(--card);border-radius:var(--radius);box-shadow:var(--shadow);border:1px solid rgba(226,229,245,.9);min-height:0;}
+/* palette */
+.palette{display:flex;flex-direction:column;overflow-y:auto;padding:12px 10px 10px;}
+.card-title{font-size:14px;font-weight:800;display:flex;align-items:center;gap:6px;color:#2a2f55;}
+.card-sub{font-size:11px;color:var(--muted);margin:3px 0 9px;line-height:1.4;}
+.palette-group{margin-bottom:4px;}
+.palette-group-title{font-size:10.5px;font-weight:800;color:#9aa0c0;letter-spacing:1px;margin:8px 4px 5px;}
+.pal-item{width:100%;display:flex;align-items:center;gap:9px;padding:8px 9px;border-radius:12px;margin-bottom:6px;color:#fff;text-align:left;box-shadow:0 3px 8px rgba(60,70,130,.14);transition:transform .12s,box-shadow .12s,filter .12s;position:relative;cursor:grab;}
+.pal-item:hover{transform:translateY(-2px) scale(1.015);box-shadow:0 6px 14px rgba(60,70,130,.22);filter:brightness(1.04);}
+.pal-item:active{cursor:grabbing;transform:scale(.98);}
+.pal-item .p-icon{width:30px;height:30px;border-radius:9px;background:rgba(255,255,255,.24);display:grid;place-items:center;font-size:17px;flex:none;}
+.pal-item .p-name{font-size:13px;font-weight:800;line-height:1.2;}
+.pal-item .p-desc{font-size:10px;opacity:.88;margin-top:1px;line-height:1.2;}
+.pal-item.say{background:linear-gradient(135deg,#4c97ff,#3b82f6);}
+.pal-item.narr{background:linear-gradient(135deg,#5b8def,#6a7cf0);}
+.pal-item.bg{background:linear-gradient(135deg,#3fbf7f,#2fa56a);}
+.pal-item.show{background:linear-gradient(135deg,#9966ff,#7c4dff);}
+.pal-item.hide{background:linear-gradient(135deg,#8a7bd8,#7566c9);}
+.pal-item.bgm{background:linear-gradient(135deg,#ff9f1c,#f4870a);}
+.pal-item.choice{background:linear-gradient(135deg,#ff5c8a,#f43f6f);}
+.pal-item.wait{background:linear-gradient(135deg,#eab308,#d49e06);}
+.pal-item.face{background:linear-gradient(135deg,#f472b6,#db2777);}
+.pal-item.move{background:linear-gradient(135deg,#38bdf8,#0284c7);}
+.pal-tip{margin-top:auto;background:#f5f4ff;border-radius:11px;padding:9px;font-size:11px;line-height:1.55;color:#5a5f8a;}
+.pal-tip b{color:var(--primary);}
+/* script column */
+.script{display:flex;flex-direction:column;overflow:hidden;}
+.script-head{padding:12px 14px 8px;border-bottom:1px solid var(--line);}
+.script-head-top{display:flex;align-items:center;gap:10px;}
+.script-head-top .card-title{font-size:15px;}
+.scene-tabs{display:flex;gap:6px;flex-wrap:wrap;margin-top:9px;}
+.scene-tab{display:flex;align-items:center;gap:5px;padding:6px 10px;border-radius:10px;background:#f3f4fb;font-size:12.5px;font-weight:700;color:#585e87;border:1.5px solid transparent;transition:all .15s;max-width:170px;}
+.scene-tab:hover{background:#e9e7ff;color:#4b3fd6;}
+.scene-tab.active{background:#e9e7ff;border-color:#a99cf7;color:#4335c9;box-shadow:0 2px 8px rgba(108,92,231,.16);}
+.scene-tab .st-icon{font-size:13px;}
+.scene-tab .st-name{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+.scene-tab.add{background:#fff;border:1.5px dashed #c9cdea;color:#6c5ce7;}
+.scene-tab.add:hover{background:#f5f3ff;border-color:#a99cf7;}
+.flow-bar{display:flex;align-items:center;gap:6px;font-size:11.5px;color:var(--muted);margin-top:8px;flex-wrap:wrap;}
+.flow-bar select{width:auto;padding:3px 8px;font-size:11.5px;border-radius:8px;background:#f7f8fe;font-weight:600;color:#4a4f78;}
+.flow-pill{background:#eef6ff;color:#1d6fd6;border-radius:999px;padding:2px 9px;font-weight:700;font-size:11px;}
+.blocks-wrap{flex:1;overflow-y:auto;padding:12px 14px 16px;position:relative;}
+.block{border-radius:13px;color:#fff;padding:9px 10px 9px 8px;margin-bottom:9px;display:flex;align-items:flex-start;gap:8px;position:relative;box-shadow:0 3px 9px rgba(54,60,120,.13);cursor:pointer;transition:box-shadow .15s,transform .1s,filter .12s;user-select:none;}
+.block:hover{transform:translateY(-1px);box-shadow:0 5px 13px rgba(54,60,120,.2);}
+.block.selected{box-shadow:0 0 0 3px #fff,0 0 0 5.5px #6c5ce7,0 8px 18px rgba(76,60,190,.28);z-index:2;}
+.block.dragging{opacity:.35;}
+.block.drop-before::before,.block.drop-after::after{content:"";position:absolute;left:4px;right:4px;height:4px;border-radius:4px;background:#6c5ce7;box-shadow:0 0 0 2px #fff;z-index:5;}
+.block.drop-before::before{top:-7px;}
+.block.drop-after::after{bottom:-7px;}
+.block.say{background:linear-gradient(135deg,#4c97ff,#3b82f6);}
+.block.bg{background:linear-gradient(135deg,#3fbf7f,#2fa56a);}
+.block.show{background:linear-gradient(135deg,#9966ff,#7c4dff);}
+.block.hide{background:linear-gradient(135deg,#8a7bd8,#7566c9);}
+.block.bgm{background:linear-gradient(135deg,#ff9f1c,#f4870a);}
+.block.choice{background:linear-gradient(135deg,#ff5c8a,#f43f6f);}
+.block.wait{background:linear-gradient(135deg,#eab308,#d49e06);}
+.block.face{background:linear-gradient(135deg,#f472b6,#db2777);}
+.block.move{background:linear-gradient(135deg,#38bdf8,#0284c7);}
+.drag-handle{flex:none;width:15px;display:flex;align-items:center;justify-content:center;font-size:13px;opacity:.65;cursor:grab;padding-top:4px;letter-spacing:-2px;}
+.b-icon{flex:none;width:27px;height:27px;background:rgba(255,255,255,.24);border-radius:9px;display:grid;place-items:center;font-size:15px;margin-top:1px;}
+.b-main{flex:1;min-width:0;}
+.b-head{display:flex;align-items:baseline;gap:6px;flex-wrap:wrap;line-height:1.2;}
+.b-title{font-size:11.5px;font-weight:800;opacity:.95;letter-spacing:.3px;}
+.b-sub{font-size:10px;opacity:.78;background:rgba(255,255,255,.19);border-radius:6px;padding:1px 6px;}
+.b-text{font-size:13.5px;font-weight:650;margin-top:4px;line-height:1.45;word-break:break-word;white-space:pre-wrap;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;}
+.block.choice .b-text{display:none;}
+.b-options{display:flex;flex-direction:column;gap:4px;margin-top:6px;}
+.b-opt{background:rgba(255,255,255,.2);border-radius:8px;padding:4px 8px;font-size:11.5px;display:flex;align-items:center;gap:5px;justify-content:space-between;}
+.b-opt .target{opacity:.86;font-size:10.5px;white-space:nowrap;}
+.b-ctrl{flex:none;display:flex;align-items:center;gap:2px;opacity:.9;}
+.b-ctrl button{width:23px;height:23px;border-radius:7px;background:rgba(255,255,255,.18);color:#fff;font-size:11.5px;display:grid;place-items:center;transition:background .12s;}
+.b-ctrl button:hover{background:rgba(255,255,255,.36);}
+.empty-state{border:2px dashed #cfd4ef;border-radius:16px;padding:30px 18px;text-align:center;color:var(--muted);background:#fafbff;margin-top:4px;}
+.empty-state .e-icon{font-size:42px;}
+.empty-state .e-title{font-size:16px;font-weight:800;color:#3a4070;margin-top:8px;}
+.empty-state .e-text{font-size:12.5px;line-height:1.6;margin-top:5px;}
+.empty-state .e-btns{display:flex;justify-content:center;gap:8px;margin-top:14px;flex-wrap:wrap;}
+.blocks-hint{text-align:center;font-size:11px;color:#a2a7c4;padding:8px 0 2px;}
+/* right column */
+.right-col{display:flex;flex-direction:column;gap:12px;overflow-y:auto;min-height:0;padding-right:2px;}
+.stage-card{padding:11px 12px 12px;flex:none;}
+.stage-head{display:flex;align-items:center;gap:8px;margin-bottom:8px;min-height:24px;}
+.stage-head .card-title{font-size:14px;}
+.stage-hint{font-size:11px;color:var(--muted);display:flex;align-items:center;gap:5px;}
+.live-dot{width:7px;height:7px;border-radius:50%;background:#22c55e;display:inline-block;box-shadow:0 0 0 3px rgba(34,197,94,.16);}
+body.previewing .live-dot{background:#ff6b9d;box-shadow:0 0 0 3px rgba(255,107,157,.2);animation:pulse 1.1s infinite;}
+@keyframes pulse{0%,100%{transform:scale(1);}50%{transform:scale(1.35);}}
+.stage-btns{margin-left:auto;display:flex;gap:5px;}
+.mini-btn{font-size:11px;font-weight:700;padding:4px 8px;border-radius:8px;background:#eef0ff;color:#4b3fd6;}
+.mini-btn:hover{background:#e0e1ff;}
+ .stage{position:relative;width:100%;aspect-ratio:16/9;border-radius:13px;overflow:hidden;background:#dfe7ff;box-shadow:inset 0 0 0 1px rgba(20,30,80,.08);cursor:default;container-type:inline-size;}
+body.previewing .stage{cursor:pointer;box-shadow:inset 0 0 0 2px rgba(255,107,157,.55),0 6px 18px rgba(255,107,157,.18);}
+.stage-bg{position:absolute;inset:0;background-size:cover;transition:background .45s ease;}
+.stage-bg img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block;}
+.stage-vignette{position:absolute;inset:0;background:linear-gradient(180deg,rgba(10,15,45,.14) 0%,transparent 25%,transparent 62%,rgba(10,15,45,.38) 100%);pointer-events:none;}
+.stage-top{position:absolute;top:7px;left:8px;right:8px;display:flex;justify-content:space-between;gap:6px;pointer-events:none;z-index:3;}
+.stage-chip{font-size:10px;font-weight:700;color:#fff;background:rgba(20,24,60,.5);backdrop-filter:blur(4px);border-radius:999px;padding:3px 9px;white-space:nowrap;}
+.stage-chip:empty{display:none;}
+ /* 立绘按 1280x720 游戏画布等比缩放：顶部对齐，下半身越出舞台底、被对话框盖住（柚子式构图） */
+ .stage-char{position:absolute;top:2.66cqw;width:17.2cqw;height:78.7cqw;transition:left .35s ease,opacity .25s ease;filter:drop-shadow(0 6px 8px rgba(20,25,70,.25));z-index:1;animation:charIn .35s ease;pointer-events:none;}
+ .stage-char .char-doll{height:100%;width:100%;display:flex;align-items:flex-end;justify-content:center;}
+ .stage-char .char-img{display:none;width:100%;height:100%;max-width:none;}
+.stage-char.has-img .char-img{display:block;}
+.stage-char.has-img .char-doll{display:none;}
+@keyframes charIn{from{opacity:0;transform:translateY(10px);}to{opacity:1;transform:translateY(0);}}
+ .stage-char.left{left:3.125cqw;}
+ .stage-char.center{left:calc(50% - 8.6cqw);}
+ .stage-char.right{left:auto;right:3.125cqw;}
+ .stage-char svg{height:100%;width:auto;display:block;}
+ .stage-char .char-tag{display:none;}
+ .stage-dialog{position:absolute;left:3%;right:3%;bottom:3%;min-height:31%;background:linear-gradient(180deg,rgba(38,28,72,.82),rgba(17,15,42,.93));border-radius:11px;padding:17px 15px 10px;color:#fff;z-index:4;box-shadow:0 5px 16px rgba(10,15,45,.32);border:1px solid rgba(255,255,255,.18);backdrop-filter:blur(2px);}
+ .stage-dialog.has-avatar{padding-left:22%;}
+ .stage-dialog.has-avatar .speaker-tag{left:22%;}
+ .stage-avatar{position:absolute;left:1.5%;bottom:0;height:39%;width:auto;max-width:21%;object-fit:contain;object-position:bottom center;z-index:5;pointer-events:none;border:none;border-radius:0;background:transparent;box-shadow:none;}
+ .stage-dialog::before{content:'';position:absolute;left:10px;right:10px;top:0;height:2px;border-radius:2px;background:linear-gradient(90deg,rgba(255,157,192,.25),#ff8fb5 35%,#ff5c8a 65%,rgba(201,166,255,.4));}
+ .stage-dialog .speaker-tag{position:absolute;top:-12px;left:14px;background:linear-gradient(135deg,#ff8fb5,#ff5c8a);border-radius:999px;padding:3px 14px;font-size:clamp(10px,1vw,13px);font-weight:800;box-shadow:0 3px 8px rgba(255,92,138,.4);letter-spacing:.5px;border:1.5px solid rgba(255,255,255,.65);}
+ .stage-dialog .dialog-text{font-size:clamp(11px,1.08vw,16px);line-height:1.55;font-weight:600;text-shadow:0 1px 2px rgba(0,0,0,.35);word-break:break-word;white-space:pre-wrap;}
+.stage-choice{position:absolute;left:50%;top:15%;transform:translateX(-50%);width:72%;display:flex;flex-direction:column;gap:7px;z-index:5;}
+.choice-caption{font-size:10px;font-weight:800;color:#fff;text-align:center;background:rgba(255,92,138,.88);border-radius:999px;padding:2px 10px;align-self:center;letter-spacing:1px;}
+.choice-btn{display:flex;align-items:center;justify-content:space-between;gap:8px;width:100%;padding:9px 14px;border-radius:12px;background:rgba(255,255,255,.95);color:#3a2a55;font-size:clamp(11px,1.02vw,14.5px);font-weight:800;box-shadow:0 4px 12px rgba(20,25,70,.22);border:2px solid transparent;transition:transform .12s,background .12s,border-color .12s;}
+body.previewing .choice-btn{cursor:pointer;}
+body.previewing .choice-btn:hover{background:linear-gradient(135deg,#ffe5ef,#fff);border-color:#ff85ac;transform:translateY(-1px);}
+.choice-arrow{color:#ff5c8a;font-size:15px;}
+.stage-nexthint{position:absolute;right:12px;bottom:4px;color:rgba(255,255,255,.8);font-size:9.5px;z-index:6;animation:blink 1.4s infinite;}
+@keyframes blink{0%,100%{opacity:.45;}50%{opacity:1;}}
+.stage-empty-hint{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;color:#7c82ad;font-size:13px;font-weight:700;background:rgba(255,255,255,.28);z-index:2;}
+.stage-empty-hint .big{font-size:34px;}
+.stage-end{position:absolute;inset:0;background:rgba(20,22,55,.72);backdrop-filter:blur(3px);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;color:#fff;z-index:10;animation:fadeIn .3s ease;}
+@keyframes fadeIn{from{opacity:0;}to{opacity:1;}}
+.stage-end .end-icon{font-size:32px;}
+.stage-end .end-title{font-size:17px;font-weight:800;}
+.stage-end .end-sub{font-size:12px;opacity:.82;}
+.stage-end .end-btns{display:flex;gap:8px;margin-top:6px;}
+.stage-end .end-btns button{border-radius:10px;padding:7px 14px;font-size:12px;font-weight:700;background:#fff;color:#4b3fd6;}
+.stage-end .end-btns button.ghost2{background:rgba(255,255,255,.16);color:#fff;}
+/* properties */
+.props-card{flex:1;min-height:210px;display:flex;flex-direction:column;overflow:hidden;}
+.props-head{padding:11px 14px 8px;border-bottom:1px solid var(--line);display:flex;align-items:center;gap:7px;}
+.props-head .card-title{font-size:14px;}
+.props-head .hint-small{font-size:11px;color:var(--muted);margin-left:auto;}
+.props-body{padding:11px 14px 14px;overflow-y:auto;flex:1;display:flex;flex-direction:column;gap:10px;}
+.prop-title{display:flex;align-items:center;gap:7px;font-size:13.5px;font-weight:800;color:#2c3160;}
+.prop-title .pt-icon{width:25px;height:25px;border-radius:8px;display:grid;place-items:center;color:#fff;font-size:14px;}
+.field{display:flex;flex-direction:column;gap:4px;}
+.field > span{font-size:11.5px;font-weight:700;color:#5a6089;display:flex;align-items:center;gap:5px;}
+.field .f-hint{font-weight:500;color:#a0a5c2;font-size:10.5px;}
+.hint-box{background:#f6f5ff;border-radius:11px;padding:8px 10px;font-size:11.5px;line-height:1.55;color:#5a5f8a;}
+.hint-box b{color:#5a4bd6;}
+.seg{display:flex;background:#f1f2fb;border-radius:10px;padding:3px;gap:3px;}
+.seg-btn{flex:1;padding:6px 4px;border-radius:8px;font-size:12px;font-weight:700;color:#6b7194;transition:all .15s;}
+.seg-btn.active{background:#fff;color:#4b3fd6;box-shadow:0 2px 6px rgba(60,70,130,.15);}
+.chips{display:flex;gap:5px;flex-wrap:wrap;}
+.chip{font-size:11px;font-weight:700;padding:4px 9px;border-radius:999px;background:#eef0ff;color:#4b3fd6;transition:background .12s;}
+.chip:hover{background:#e0e1ff;}
+.opt-row{display:flex;align-items:center;gap:5px;}
+.opt-row input{flex:1.15;min-width:0;}
+.opt-row select{flex:1;min-width:0;font-size:11.5px;padding:7px 6px;}
+.mini-x{flex:none;width:27px;height:27px;border-radius:8px;background:#fff0f0;color:#e04a4a;font-size:12px;display:grid;place-items:center;}
+.mini-x:hover{background:#ffe0e0;}
+.row{display:flex;gap:7px;flex-wrap:wrap;}
+.row .btn{flex:1;}
+.btn.danger-soft{background:#fff3f3;color:#d64242;border-color:#ffd4d4;}
+.stat-line{font-size:11.5px;color:#7b81a6;display:flex;gap:10px;flex-wrap:wrap;}
+.stat-line b{color:#3c4270;}
+/* modal */
+.modal-overlay{position:fixed;inset:0;background:rgba(22,24,58,.48);backdrop-filter:blur(4px);z-index:100;display:flex;align-items:center;justify-content:center;padding:20px;animation:fadeIn .18s ease;}
+.modal-card{background:#fff;border-radius:22px;box-shadow:0 24px 60px rgba(20,25,80,.32);width:min(680px,100%);max-height:92vh;overflow-y:auto;padding:24px 26px;animation:popIn .22s cubic-bezier(.2,.9,.3,1.2);}
+@keyframes popIn{from{transform:scale(.95);opacity:0;}to{transform:scale(1);opacity:1;}}
+.modal-card.narrow{width:min(500px,100%);}
+.modal-head{display:flex;align-items:flex-start;gap:10px;margin-bottom:14px;}
+.modal-title{font-size:20px;font-weight:850;color:#262a52;line-height:1.3;}
+.modal-sub{font-size:12.5px;color:var(--muted);margin-top:4px;line-height:1.55;}
+.modal-close{margin-left:auto;width:30px;height:30px;border-radius:9px;background:#f2f3fb;color:#6b7194;font-size:15px;display:grid;place-items:center;flex:none;}
+.modal-close:hover{background:#e7e9f5;}
+.imp-text{min-height:150px;font-size:13px;line-height:1.6;}
+.imp-prev{margin-top:10px;background:#f7f7fe;border:1.5px solid #e6e7f5;border-radius:12px;padding:8px 10px;max-height:150px;overflow-y:auto;display:flex;flex-direction:column;gap:2px;}
+.imp-row{display:flex;align-items:flex-start;gap:8px;font-size:12px;line-height:1.5;padding:3px 5px;border-radius:7px;}
+.imp-row:nth-child(odd){background:rgba(108,92,231,.05);}
+.imp-row b{flex:none;min-width:46px;color:#5b45e0;font-weight:800;}
+.imp-row span{color:#3d4370;word-break:break-all;}
+.imp-empty{font-size:11.5px;color:#8a90b0;padding:8px 4px;}
+.imp-grid{display:flex;gap:10px;margin-top:10px;flex-wrap:wrap;}
+.imp-grid .field{flex:1;min-width:170px;}
+.imp-stat{margin-right:auto;font-size:11.5px;color:#7b81a6;align-self:center;}
+/* welcome */
+.welcome-hero{display:flex;align-items:center;gap:14px;margin-bottom:16px;}
+.welcome-hero .w-logo{width:58px;height:58px;border-radius:18px;background:linear-gradient(135deg,#6c5ce7,#a78bfa);display:grid;place-items:center;font-size:30px;box-shadow:0 8px 18px rgba(108,92,231,.3);flex:none;}
+.welcome-steps{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:14px 0 18px;}
+.w-step{background:#f7f7ff;border-radius:14px;padding:13px 12px;border:1px solid #e8e7ff;}
+.w-step .ws-num{width:24px;height:24px;border-radius:50%;background:linear-gradient(135deg,#6c5ce7,#8b7cf6);color:#fff;font-size:12px;font-weight:800;display:grid;place-items:center;margin-bottom:7px;}
+.w-step .ws-icon{font-size:24px;margin-bottom:4px;}
+.w-step .ws-title{font-size:13px;font-weight:800;color:#343966;margin-bottom:3px;}
+.w-step .ws-text{font-size:11px;color:#6b7194;line-height:1.5;}
+.welcome-actions{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;}
+.welcome-foot{margin-top:14px;text-align:center;font-size:11px;color:#9298b8;line-height:1.5;}
+/* saved list */
+.saved-list{display:flex;flex-direction:column;gap:7px;margin-top:8px;max-height:240px;overflow-y:auto;}
+.saved-item{display:flex;align-items:center;gap:10px;padding:9px 11px;border-radius:12px;background:#f7f8fe;border:1.5px solid #e8eaf7;}
+.saved-item .si-main{flex:1;min-width:0;}
+.saved-item .si-name{font-size:13px;font-weight:800;color:#333966;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+.saved-item .si-meta{font-size:10.5px;color:#8a90b0;margin-top:2px;}
+.saved-empty{text-align:center;color:#9aa0c0;font-size:12px;padding:14px;background:#fafbff;border-radius:12px;border:1px dashed #d9ddf0;}
+/* deploy modal */
+.deploy-summary{background:#f7f7ff;border-radius:14px;padding:13px 15px;margin:10px 0 14px;font-size:13px;line-height:1.7;color:#444a76;}
+.deploy-summary b{color:#3b31b5;}
+.deploy-target{font-family:Consolas,monospace;background:#ecebff;border-radius:6px;padding:1px 6px;font-size:12px;color:#4b3fd6;word-break:break-all;}
+.deploy-log{background:#1d2038;color:#d8dcf5;border-radius:12px;padding:11px 12px;font-family:Consolas,monospace;font-size:11px;line-height:1.55;max-height:170px;overflow:auto;white-space:pre-wrap;word-break:break-all;margin-top:9px;}
+.deploy-steps{display:flex;flex-direction:column;gap:7px;margin:10px 0 14px;}
+.deploy-step{display:flex;align-items:center;gap:9px;font-size:13px;color:#444a76;}
+.deploy-step .ds-num{width:22px;height:22px;border-radius:50%;background:#e9e7ff;color:#4b3fd6;font-weight:800;font-size:11.5px;display:grid;place-items:center;flex:none;}
+.deploy-success{display:flex;align-items:center;gap:10px;background:#ebf9f1;border-radius:12px;padding:11px 13px;color:#137a50;font-weight:800;font-size:14px;}
+.deploy-error{display:flex;align-items:center;gap:10px;background:#fff1f1;border-radius:12px;padding:11px 13px;color:#c53030;font-weight:800;font-size:14px;}
+.modal-actions{display:flex;justify-content:flex-end;gap:8px;margin-top:16px;flex-wrap:wrap;}
+.busy-spinner{width:16px;height:16px;border-radius:50%;border:2.5px solid rgba(108,92,231,.25);border-top-color:#6c5ce7;display:inline-block;animation:spin .8s linear infinite;vertical-align:-3px;margin-right:4px;}
+@keyframes spin{to{transform:rotate(360deg);}}
+/* toast */
+#toastRoot{position:fixed;left:50%;bottom:26px;transform:translateX(-50%);z-index:200;display:flex;flex-direction:column;gap:8px;align-items:center;pointer-events:none;}
+.toast{background:#242946;color:#fff;padding:10px 18px;border-radius:999px;font-size:13px;font-weight:650;box-shadow:0 8px 24px rgba(20,25,70,.28);animation:toastIn .25s ease;display:flex;align-items:center;gap:7px;max-width:80vw;}
+.toast.ok{background:linear-gradient(135deg,#128a5a,#16a36a);}
+.toast.err{background:linear-gradient(135deg,#d63b3b,#ef4444);}
+.toast.warn{background:linear-gradient(135deg,#d98a06,#f59e0b);}
+@keyframes toastIn{from{opacity:0;transform:translateY(8px) scale(.96);}to{opacity:1;transform:none;}}
+@media (max-width:1380px){
+  .brand{min-width:130px;}
+  .brand-sub,.proj-name label,.guide{display:none;}
+  .tb{padding:5px 7px;font-size:11.5px;}
+}
+@media (max-width:1120px){
+  .workspace{grid-template-columns:170px minmax(280px,1fr) 360px;}
+  .guide{display:none;}
+}
+@media (max-width:860px){
+  html,body{height:auto;}
+  body{overflow:auto;}
+  .topbar{flex-wrap:wrap;height:auto;padding:8px 12px;gap:8px;}
+  .proj-name{max-width:none;flex:1 1 200px;}
+  .actionbar{height:auto;flex-wrap:wrap;padding:8px 12px;}
+  .main-actions{margin-left:0;flex-wrap:wrap;}
+  .workspace{display:flex;flex-direction:column;height:auto;padding:10px;}
+  .palette{flex-direction:row;flex-wrap:wrap;gap:6px;}
+  .palette .card-sub,.palette-group-title,.pal-tip{display:none;}
+  .pal-item{width:auto;flex:1 1 120px;margin-bottom:0;}
+  .script{max-height:60vh;}
+  .right-col{overflow:visible;}
+  .props-card{min-height:300px;}
+}
+/* ---------- asset pickers / audio preview (2026-12-16) ---------- */
+.asset-pick{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;max-height:176px;overflow:auto;padding:3px;border:1px solid #e3e7f6;border-radius:10px;background:#fafbff;}
+.asset-tile{position:relative;border:2px solid transparent;border-radius:8px;overflow:hidden;background:#eef0fb;padding:0;text-align:left;transition:border-color .15s,transform .1s;}
+.asset-tile:hover{transform:translateY(-1px);border-color:#c7bcff;}
+.asset-tile.active{border-color:var(--primary);box-shadow:0 0 0 2px rgba(108,92,231,.18);}
+.asset-tile img{display:block;width:100%;aspect-ratio:16/9;object-fit:cover;background:#e9ecfb;}
+.asset-tile span{display:block;font-size:10px;line-height:1.55;padding:2px 4px;color:#4b506e;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;background:#fff;}
+.face-grid{display:grid;grid-template-columns:repeat(6,1fr);gap:5px;max-height:188px;overflow:auto;padding:5px;border:1px solid #e3e7f6;border-radius:10px;background:#fafbff;}
+.face-field{display:block;}
+.face-field > span{display:flex;align-items:center;gap:5px;margin-bottom:4px;}
+.face-chip{position:relative;display:block;border:1.5px solid #dfe3f5;background:#f3f0ff;border-radius:8px;padding:0;cursor:pointer;font-family:inherit;overflow:hidden;min-width:0;line-height:0;}
+.face-chip img{width:100%;height:auto;aspect-ratio:1/1;object-fit:cover;display:block;background:#f3f0ff;}
+.face-chip .fc-label{position:absolute;left:0;right:0;bottom:0;font-size:10px;font-weight:700;color:#fff;background:linear-gradient(0deg,rgba(20,12,50,.88) 55%,rgba(20,12,50,0));padding:6px 2px 4px;text-align:center;line-height:1.25;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.face-chip:hover{border-color:#b8a6ff;}
+.face-chip.active{border-color:#6c5ce7;box-shadow:0 0 0 2px rgba(108,92,231,.35);}
+.face-chip.active .fc-label{background:linear-gradient(0deg,rgba(76,58,205,.94),rgba(76,58,205,0));}
+.prop-preview{display:flex;align-items:center;gap:10px;background:#f7f8ff;border:1px solid #e6e9f8;border-radius:11px;padding:6px 9px;margin:2px 0 4px;}
+.prop-preview img{height:68px;max-width:130px;object-fit:contain;border-radius:7px;background:#eef0fb;padding:2px;}
+.prop-preview img.bg-thumb{width:116px;height:65px;object-fit:cover;padding:0;}
+.prop-preview .pp-meta{font-size:11.5px;color:#7b81a6;line-height:1.65;min-width:0;word-break:break-all;}
+.prop-preview .pp-meta b{color:#343a63;}
+.audio-row{display:flex;align-items:center;gap:8px;margin:2px 0 4px;flex-wrap:wrap;}
+.audio-btn{border:1.5px solid #cfd5ef;background:#fff;color:#4b4f76;border-radius:9px;padding:4px 11px;font-size:12px;font-weight:700;cursor:pointer;font-family:inherit;white-space:nowrap;}
+.audio-btn:hover{border-color:#7c5cff;color:#5b3fe0;}
+.audio-btn.playing{background:#efeaff;border-color:#6c5ce7;color:#4b3fd6;}
+.audio-note{font-size:11px;color:#9298b8;}
+</style>
+<style>
+body.ysc-dark{background:#14151c;color:#e2e4f0;}
+body.ysc-dark header,body.ysc-dark .topbar{background:linear-gradient(115deg,#252242 0%,#30295c 50%,#3d2d6b 100%);border-bottom:1px solid #35364a;color:#f2f3fa;}
+body.ysc-dark .actionbar{background:#1c1d28;border-color:#2d2f42;color:#dce0f2;}
+body.ysc-dark .guide{color:#a8aed0;}
+body.ysc-dark .guide .g-step{background:#282a3b;color:#dce0f8;}
+body.ysc-dark .card,body.ysc-dark .modal-card{background:#1f202c;border-color:#323448;color:#e2e4f0;}
+body.ysc-dark .card-title,body.ysc-dark .prop-title,body.ysc-dark .modal-title,body.ysc-dark .deploy-summary b,body.ysc-dark .prop-preview .pp-meta b,body.ysc-dark .saved-item .si-name,body.ysc-dark .empty-state .e-title{color:#f0f2ff;}
+body.ysc-dark .field > span,body.ysc-dark .card-sub,body.ysc-dark .modal-sub,body.ysc-dark .stage-hint,body.ysc-dark .props-head .hint-small,body.ysc-dark .stat-line{color:#a8aec8;}
+body.ysc-dark .tb{background:rgba(255,255,255,.11);color:#f0f2ff;border:1px solid rgba(255,255,255,.16);}
+body.ysc-dark .tb:hover{background:rgba(255,255,255,.22);}
+body.ysc-dark .btn.ghost{background:#282a3b;border-color:#3e4158;color:#e2e4f4;}
+body.ysc-dark .btn.ghost:hover{background:#343750;border-color:#7c6cf6;color:#fff;}
+body.ysc-dark .btn.preview{background:#1d2e4c;border-color:#2e4f82;color:#8cc4ff;}
+body.ysc-dark .btn.krkr{background:#15362c;border-color:#235e4c;color:#7de6be;}
+body.ysc-dark .btn.restore{background:#361d22;border-color:#69303b;color:#ff9aa8;}
+body.ysc-dark .mini-btn,body.ysc-dark .chip{background:#2c2d45;color:#c7bfff;}
+body.ysc-dark .mini-btn:hover,body.ysc-dark .chip:hover{background:#3a3c5c;color:#fff;}
+body.ysc-dark input,body.ysc-dark textarea,body.ysc-dark select{background:#2a2c3c;color:#edf0ff;border-color:#42455c;}
+body.ysc-dark input:focus,body.ysc-dark textarea:focus,body.ysc-dark select:focus{background:#303246;border-color:#8b7cf6;}
+body.ysc-dark .hint-box,body.ysc-dark .pal-tip,body.ysc-dark .deploy-summary,body.ysc-dark .prop-preview,body.ysc-dark .saved-item,body.ysc-dark .w-step,body.ysc-dark .imp-prev{background:#27293a;color:#c8cce2;border-color:#3b3e56;}
+body.ysc-dark .empty-state,body.ysc-dark .saved-empty{background:#1a1b26;border-color:#3b3e56;color:#a8aec8;}
+body.ysc-dark .asset-pick,body.ysc-dark .face-grid,body.ysc-dark .seg{background:#191a24;border-color:#34364a;}
+body.ysc-dark .asset-tile span{background:#252736;color:#d6daf0;}
+body.ysc-dark .face-chip{background:#252738;border-color:#3e415a;}
+body.ysc-dark .face-chip img{background:transparent;}
+body.ysc-dark .seg-btn{color:#a8aec8;}
+body.ysc-dark .seg-btn.active{background:#343750;color:#fff;}
+body.ysc-dark .audio-btn{background:#2a2c3e;border-color:#444862;color:#e0e4f8;}
+body.ysc-dark .modal-close{background:#2c2e42;color:#cfd3ec;}
+body.ysc-dark .scene-tab{background:#282a3b;color:#cfd3ec;border-color:#3a3d54;}
+body.ysc-dark .scene-tab.active{background:#5b4ce0;border-color:#8b7cf6;color:#fff;}
+body.ysc-dark .scene-tab.add{background:#1e2030;border-color:#4a4e6a;color:#b8adff;}
+body.ysc-dark .flow-bar{color:#b4bad6;}
+body.ysc-dark .script-head,body.ysc-dark .props-head{border-color:#2f3144;}
+body.ysc-dark .deploy-target{background:#322d5a;color:#d8d0ff;}
+body.ysc-dark #stSearchList button{background:#27293a !important;border-color:#3c3f58 !important;color:#e2e4f0 !important;}
+</style>
+</head>
+<body>
+<header class="topbar">
+  <div class="brand">
+    <div class="logo">🎬</div>
+    <div><div class="brand-title">YSC 创作工坊</div><div class="brand-sub">像搭积木一样做视觉小说</div></div>
+  </div>
+  <div class="proj-name">
+    <label>作品名</label>
+    <input id="projName" value="" placeholder="给你的作品起个名字" oninput="onProjectName(this.value)" onchange="pushHistory()">
+    <span id="autoSaveTag" style="font-size:11px;color:#7b81a6;white-space:nowrap;"></span>
+  </div>
+  <div class="top-actions">
+    <button class="tb" onclick="openSaveModal('save')">💾 保存</button>
+    <button class="tb" onclick="openSaveModal('open')">📂 打开</button>
+    <button class="tb" id="btnValidate" onclick="openValidateModal()" title="检查剧本">🩺 检查<span id="valBadge"></span></button>
+    <button class="tb" onclick="openImportModal()" title="批量粘贴台词">📋 导入台词</button>
+    <button class="tb" onclick="openSearchModal()" title="查找替换台词 (Ctrl+F)">🔍 查找</button>
+    <button class="tb" onclick="openPlayPreview()" title="查看生成的 .play 剧本代码">📄 .play</button>
+    <button class="tb" onclick="exportStudioCsv()" title="导出配音台本 CSV (Excel)">📊 台本</button>
+    <button class="tb" id="yscThemeBtn" onclick="toggleYscTheme()" title="切换暗黑/浅色主题">🌙 暗黑</button>
+    <button class="tb" id="btnUndo" onclick="undo()" title="撤销 (Ctrl+Z)">↩ 撤销</button>
+    <button class="tb" id="btnRedo" onclick="redo()" title="重做 (Ctrl+Y)">↪ 重做</button>
+    <button class="tb" onclick="openSettings()">⚙️ 设置</button>
+  </div>
+</header>
+<div class="actionbar">
+  <div class="guide">
+    <span class="g-step">① 点左边积木</span><span class="g-arrow">→</span>
+    <span class="g-step">② 中间排顺序</span><span class="g-arrow">→</span>
+    <span class="g-step">③ 右边改内容</span><span class="g-arrow">→</span>
+    <span class="g-step">④ 预览 / 部署</span>
+  </div>
+  <div class="deploy-state" id="deployState"></div>
+  <div class="main-actions">
+    <button class="btn ghost" onclick="loadDemo()">✨ 载入示例</button>
+    <button class="btn preview" onclick="startPreview()">▶ 预览试玩</button>
+    <button class="btn krkr" onclick="openKrkrModal()">🎬 构建 krkr 游戏</button>
+    <button class="btn ghost" onclick="exportToKrkrEditor()" title="导出为 .kproj.json 到 KRKR 编辑器">📤 发送到 KRKR 编辑器</button>
+    <button class="btn deploy" onclick="openDeployModal()">🚀 部署到游戏</button>
+    <button class="btn restore" onclick="restoreGame()">♻ 还原游戏</button>
+  </div>
+</div>
+<main class="workspace">
+  <aside class="card palette">
+    <div class="card-title">🧱 积木盒</div>
+    <div class="card-sub">点一下加进剧本，或拖进中间的积木堆</div>
+    <div class="palette-group">
+      <div class="palette-group-title">说话</div>
+      <button class="pal-item say" draggable="true" data-type="say" onclick="addBlock('say')" ondragstart="onPaletteDragStart(event,'say')"><span class="p-icon">💬</span><span><div class="p-name">台词</div><div class="p-desc">角色说话</div></span></button>
+      <button class="pal-item narr" draggable="true" data-type="narr" onclick="addBlock('narr')" ondragstart="onPaletteDragStart(event,'narr')"><span class="p-icon">📖</span><span><div class="p-name">旁白</div><div class="p-desc">没有名字的叙述</div></span></button>
+    </div>
+    <div class="palette-group">
+      <div class="palette-group-title">画面</div>
+      <button class="pal-item bg" draggable="true" data-type="bg" onclick="addBlock('bg')" ondragstart="onPaletteDragStart(event,'bg')"><span class="p-icon">🖼️</span><span><div class="p-name">换背景</div><div class="p-desc">切换场景画面</div></span></button>
+      <button class="pal-item show" draggable="true" data-type="show" onclick="addBlock('show')" ondragstart="onPaletteDragStart(event,'show')"><span class="p-icon">🧍</span><span><div class="p-name">显示立绘</div><div class="p-desc">角色登场</div></span></button>
+      <button class="pal-item hide" draggable="true" data-type="hide" onclick="addBlock('hide')" ondragstart="onPaletteDragStart(event,'hide')"><span class="p-icon">🙈</span><span><div class="p-name">隐藏立绘</div><div class="p-desc">角色退场</div></span></button>
+      <button class="pal-item face" draggable="true" data-type="face" onclick="addBlock('face')" ondragstart="onPaletteDragStart(event,'face')"><span class="p-icon">🎭</span><span><div class="p-name">换表情</div><div class="p-desc">切换角色表情</div></span></button>
+      <button class="pal-item move" draggable="true" data-type="move" onclick="addBlock('move')" ondragstart="onPaletteDragStart(event,'move')"><span class="p-icon">↔️</span><span><div class="p-name">移动立绘</div><div class="p-desc">角色换个位置</div></span></button>
+    </div>
+    <div class="palette-group">
+      <div class="palette-group-title">声音 &amp; 演出</div>
+      <button class="pal-item bgm" draggable="true" data-type="bgm" onclick="addBlock('bgm')" ondragstart="onPaletteDragStart(event,'bgm')"><span class="p-icon">🎵</span><span><div class="p-name">背景音乐</div><div class="p-desc">播放 / 切换 BGM</div></span></button>
+      <button class="pal-item wait" draggable="true" data-type="wait" onclick="addBlock('wait')" ondragstart="onPaletteDragStart(event,'wait')"><span class="p-icon">⏳</span><span><div class="p-name">等待</div><div class="p-desc">停顿一小会儿</div></span></button>
+      <button class="pal-item choice" draggable="true" data-type="choice" onclick="addBlock('choice')" ondragstart="onPaletteDragStart(event,'choice')"><span class="p-icon">🔀</span><span><div class="p-name">选择支</div><div class="p-desc">让玩家选路线</div></span></button>
+    </div>
+    <div class="pal-tip">💡 <b>小提示</b><br>选中任意积木，右边会变成它的内容，改字、换图马上生效。不会写代码也能做！</div>
+  </aside>
+  <section class="card script">
+    <div class="script-head">
+      <div class="script-head-top">
+        <div class="card-title">📜 我的剧本积木</div>
+        <span class="card-sub" style="margin:0 0 0 auto;">选中一块 → 在右边修改内容</span>
+      </div>
+      <div class="scene-tabs" id="sceneTabs"></div>
+      <div class="flow-bar" id="flowBar"></div>
+    </div>
+    <div class="blocks-wrap" id="blocksWrap" ondragover="onBlocksDragOver(event)" ondrop="onBlocksDrop(event)">
+      <div id="blocks"></div>
+      <div class="blocks-hint" id="blocksHint"></div>
+    </div>
+  </section>
+  <aside class="right-col">
+    <div class="card stage-card">
+      <div class="stage-head">
+        <div class="card-title">🎭 舞台预览</div>
+        <div class="stage-hint" id="stageHint"></div>
+        <div class="stage-btns" id="stageBtns"></div>
+      </div>
+      <div class="stage" id="stage" onclick="onStageClick(event)"></div>
+    </div>
+    <div class="card props-card">
+      <div class="props-head">
+        <div class="card-title">✏️ 属性</div>
+        <div class="hint-small" id="propsHint">选中一块积木来修改它</div>
+      </div>
+      <div class="props-body" id="propsBody"></div>
+    </div>
+  </aside>
+</main>
+<div id="modalRoot"></div>
+<div id="toastRoot"></div>
+<datalist id="charList"></datalist>
+<datalist id="bgList"></datalist>
+<datalist id="bgmList"></datalist>
+<datalist id="voiceList"></datalist>
+<script>
+'use strict';
+var LS_KEY = 'ysc_studio_project_v1';
+var TYPE_META = {
+  say:{label:'台词', icon:'💬', cls:'say'},
+  bg:{label:'背景', icon:'🖼️', cls:'bg'},
+  bgm:{label:'音乐', icon:'🎵', cls:'bgm'},
+  show:{label:'显示立绘', icon:'🧍', cls:'show'},
+  hide:{label:'隐藏立绘', icon:'🙈', cls:'hide'},
+  face:{label:'换表情', icon:'🎭', cls:'face'},
+  move:{label:'移动立绘', icon:'↔️', cls:'move'},
+  wait:{label:'等待', icon:'⏳', cls:'wait'},
+  choice:{label:'选择支', icon:'🔀', cls:'choice'}
+};
+var POS_LABEL = {left:'左边', center:'中间', right:'右边'};
+var S = { project:null, sceneId:null, selectedBlockId:null, assets:{bgs:[],chars:[],bgms:[],voices:[]}, targets:[], defaultTarget:'x_【共通】01.ks.scn', demo:null, saved:[], deployed:[], history:[], hi:-1, preview:null, prevSelected:null, modal:null, drag:null, saveTimer:null, boot:null, tachie:{}, audio:null, validation:null, validateTimer:null, lastAuto:null };
+var BG_PRESETS = {
+  sky:'radial-gradient(circle at 82% 18%, #fff8c9 0 6%, rgba(255,248,201,0) 7%), radial-gradient(ellipse 42% 17% at 22% 30%, rgba(255,255,255,.95) 0 48%, rgba(255,255,255,0) 50%), radial-gradient(ellipse 36% 13% at 68% 22%, rgba(255,255,255,.85) 0 48%, rgba(255,255,255,0) 50%), radial-gradient(ellipse 48% 18% at 40% 42%, rgba(255,255,255,.7) 0 48%, rgba(255,255,255,0) 50%), linear-gradient(180deg,#58aef8 0%,#7fc7ff 48%,#d9f0ff 100%)',
+  night:'radial-gradient(circle at 78% 20%, #fff7c2 0 4.5%, rgba(255,247,194,0) 5%), radial-gradient(circle at 15% 25%, #fff 0 1.2%, transparent 1.8%), radial-gradient(circle at 35% 12%, #fff 0 1%, transparent 1.6%), radial-gradient(circle at 55% 30%, #fff 0 1.2%, transparent 1.8%), radial-gradient(circle at 25% 45%, #fff 0 .9%, transparent 1.4%), radial-gradient(circle at 90% 55%, #fff 0 1%, transparent 1.5%), linear-gradient(180deg,#12163f 0%,#1c2560 50%,#2b3b82 100%)',
+  classroom:'linear-gradient(90deg, rgba(255,255,255,.35) 0 2%, transparent 2% 98%, rgba(255,255,255,.35) 98%), linear-gradient(180deg,#fff3dc 0 18%,#f4e2bf 18% 62%,#cda878 62% 100%), radial-gradient(ellipse 30% 60% at 78% 32%, #bfe6ff 0 60%, rgba(191,230,255,0) 62%)',
+  room:'linear-gradient(180deg,#f7e8d6 0 62%,#c9a27c 62% 100%), radial-gradient(circle at 22% 68%, rgba(255,255,255,.45) 0 10%, transparent 11%), radial-gradient(circle at 78% 68%, rgba(255,255,255,.35) 0 9%, transparent 10%)',
+  street:'linear-gradient(180deg,#8fd0ff 0 42%,#d9f0ff 42% 58%,#b9c5b5 58% 100%), radial-gradient(ellipse 22% 28% at 20% 62%, #5ea86a 0 55%, transparent 57%), radial-gradient(ellipse 22% 28% at 80% 62%, #5ea86a 0 55%, transparent 57%)',
+  dark:'linear-gradient(180deg,#07070f 0%,#111127 100%)',
+  white:'linear-gradient(180deg,#ffffff 0%,#f3f4fb 100%)',
+  default:'linear-gradient(160deg,#e8ecff 0%,#f7f0ff 100%)'
+};
+function $(id){ return document.getElementById(id); }
+function uid(prefix){ return prefix + Math.random().toString(36).slice(2,8) + Date.now().toString(36).slice(-3); }
+function esc(s){ return String(s === null || s === undefined ? '' : s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;'); }
+var HL_COLORS = {'粉':'#ff8cc6',pink:'#ff8cc6','红':'#ff5c6e',red:'#ff5c6e','金':'#ffcf5c',gold:'#ffcf5c','蓝':'#6cc8ff',blue:'#6cc8ff','绿':'#7be08a',green:'#7be08a','紫':'#c79bff',purple:'#c79bff'};
+var HL_NAMES = ['粉','红','金','蓝','绿','紫'];
+function hlColor(key){ key = String(key == null ? '' : key).trim(); return HL_COLORS[key] || HL_COLORS[key.toLowerCase()] || ''; }
+function plainText(text){ return String(text == null ? '' : text).replace(/\{([^{}:：]{1,12})[:：]([^{}]+)\}/g, function(m, k, c){ return (hlColor(k) && String(c).trim()) ? c : m; }); }
+function richTextHtml(text){
+  var s = String(text == null ? '' : text), out = '', last = 0, m;
+  var re = /\{([^{}:：]{1,12})[:：]([^{}]+)\}/g;
+  while((m = re.exec(s))){
+    out += esc(s.slice(last, m.index));
+    var col = hlColor(m[1]);
+    if(!col || !String(m[2]).trim()){ out += esc(m[0]); }
+    else { out += '<span style="color:' + col + ';font-weight:700">' + esc(m[2]) + '</span>'; }
+    last = m.index + m[0].length;
+  }
+  out += esc(s.slice(last));
+  return out;
+}
+function clone(o){ return JSON.parse(JSON.stringify(o)); }
+function toast(msg, kind){
+  var el = document.createElement('div');
+  el.className = 'toast ' + (kind || '');
+  el.textContent = msg;
+  $('toastRoot').appendChild(el);
+  setTimeout(function(){ el.style.transition='opacity .25s'; el.style.opacity='0'; setTimeout(function(){ if(el.parentNode) el.parentNode.removeChild(el); }, 260); }, 2800);
+}
+async function api(path, params){
+  var url = path;
+  if(params){
+    var q = [];
+    for(var k in params){ if(params[k] !== undefined && params[k] !== null && params[k] !== ''){ q.push(encodeURIComponent(k) + '=' + encodeURIComponent(params[k])); } }
+    if(q.length) url += '?' + q.join('&');
+  }
+  var r = await fetch(url);
+  var d = null;
+  try { d = await r.json(); } catch(e){ throw new Error('服务器返回了无法解析的内容 (' + r.status + ')'); }
+  if(!r.ok || d.error) throw new Error(d.error || ('请求失败 ' + r.status));
+  return d;
+}
+async function post(path, body){
+  var r = await fetch(path, {method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify(body || {})});
+  var d = null;
+  try { d = await r.json(); } catch(e){ throw new Error('服务器返回了无法解析的内容 (' + r.status + ')'); }
+  if(!r.ok || d.error) throw new Error(d.error || ('请求失败 ' + r.status));
+  return d;
+}
+function blankProject(){
+  return {version:1, name:'我的二创故事', baseScn:'out/t01_cn.scn', target:S.defaultTarget || 'x_【共通】01.ks.scn', attach:'*dummy1', lang:'cn', returnLabel:'*chapter1-1', start:'s1', scenes:[{id:'s1', name:'第 1 幕', blocks:[], next:''}]};
+}
+function curScene(){ return S.project ? S.project.scenes.find(function(x){ return x.id === S.sceneId; }) : null; }
+function findScene(id){ return S.project ? S.project.scenes.find(function(x){ return x.id === id; }) : null; }
+function sceneName(id){ var s = findScene(id); return s ? s.name : '（已删除）'; }
+function curBlock(){ if(!S.selectedBlockId) return null; var sc = curScene(); if(!sc) return null; return sc.blocks.find(function(b){ return b.id === S.selectedBlockId; }) || null; }
+function initialStageState(){ return {bg:'', bgm:'', chars:{}, dialogue:null, choice:null}; }
+function normalizeClient(){
+  if(!S.project){ S.project = blankProject(); }
+  if(!Array.isArray(S.project.scenes) || !S.project.scenes.length){ S.project.scenes = [{id:'s1', name:'第 1 幕', blocks:[], next:''}]; }
+  S.project.scenes.forEach(function(sc, idx){
+    if(!sc.id) sc.id = 's' + (idx + 1);
+    if(!sc.name) sc.name = '第 ' + (idx + 1) + ' 幕';
+    if(!Array.isArray(sc.blocks)) sc.blocks = [];
+    if(sc.next === undefined) sc.next = '';
+    var choices = sc.blocks.filter(function(b){ return b.type === 'choice'; });
+    if(choices.length > 1){ var first = choices[0]; sc.blocks = sc.blocks.filter(function(b){ return b.type !== 'choice' || b === first; }).concat(choices.slice(1)); }
+    var others = sc.blocks.filter(function(b){ return b.type !== 'choice'; });
+    var cs = sc.blocks.filter(function(b){ return b.type === 'choice'; });
+    sc.blocks = others.concat(cs);
+  });
+  if(!findScene(S.project.start)) S.project.start = S.project.scenes[0].id;
+  if(!findScene(S.sceneId)) S.sceneId = S.project.start;
+  if(S.selectedBlockId && !curBlock()) S.selectedBlockId = null;
+  S.project.baseScn = S.project.baseScn || 'out/t01_cn.scn';
+  S.project.attach = S.project.attach || '*dummy1';
+  S.project.lang = S.project.lang || 'cn';
+  S.project.returnLabel = S.project.returnLabel || '*chapter1-1';
+  S.project.target = S.project.target || S.defaultTarget || 'x_【共通】01.ks.scn';
+  S.project.name = S.project.name || '我的二创故事';
+}
+/* ---------- history / persistence ---------- */
+function snapshot(){ return JSON.stringify(S.project); }
+function resetHistory(){ S.history = [snapshot()]; S.hi = 0; updateUndoButtons(); }
+function pushHistory(){
+  var s = snapshot();
+  if(S.history[S.hi] === s) { saveLocal(); return; }
+  S.history = S.history.slice(0, S.hi + 1);
+  S.history.push(s);
+  if(S.history.length > 80){ S.history.shift(); }
+  S.hi = S.history.length - 1;
+  updateUndoButtons();
+  saveLocal();
+}
+function updateUndoButtons(){
+  if($('btnUndo')) $('btnUndo').disabled = S.hi <= 0;
+  if($('btnRedo')) $('btnRedo').disabled = S.hi >= S.history.length - 1;
+}
+function undo(){
+  if(S.preview) stopPreview();
+  pushHistory();
+  if(S.hi <= 0){ toast('已经是第一步了'); return; }
+  S.hi--;
+  S.project = JSON.parse(S.history[S.hi]);
+  normalizeClient(); saveLocal(); renderAll();
+  toast('已撤销');
+}
+function redo(){
+  if(S.hi >= S.history.length - 1){ toast('没有可以重做的了'); return; }
+  S.hi++;
+  S.project = JSON.parse(S.history[S.hi]);
+  normalizeClient(); saveLocal(); renderAll();
+  toast('已重做');
+}
+function saveLocal(){
+  clearTimeout(S.saveTimer);
+  if($('autoSaveTag')) $('autoSaveTag').textContent = '正在自动保存…';
+  S.saveTimer = setTimeout(function(){
+    try {
+      localStorage.setItem(LS_KEY, JSON.stringify(S.project));
+      var d = new Date();
+      S.lastAuto = ('0'+d.getHours()).slice(-2) + ':' + ('0'+d.getMinutes()).slice(-2);
+      if($('autoSaveTag')) $('autoSaveTag').textContent = '✓ 已自动保存 ' + S.lastAuto;
+    } catch(e){ if($('autoSaveTag')) $('autoSaveTag').textContent = '⚠ 自动保存失败'; }
+  }, 250);
+}
+function mutate(fn, opts){
+  opts = opts || {};
+  var before = snapshot();
+  if(S.project && S.history[S.hi] !== before){
+    S.history = S.history.slice(0, S.hi + 1);
+    S.history.push(before);
+    if(S.history.length > 80) S.history.shift();
+    S.hi = S.history.length - 1;
+  }
+  fn();
+  normalizeClient();
+  var after = snapshot();
+  if(after !== S.history[S.hi]){
+    S.history = S.history.slice(0, S.hi + 1);
+    S.history.push(after);
+    if(S.history.length > 80) S.history.shift();
+    S.hi = S.history.length - 1;
+  }
+  updateUndoButtons();
+  saveLocal();
+  if(opts.render !== false) renderAll();
+}
+/* ---------- flow helpers (mirror server) ---------- */
+function computeNextsClient(){
+  var scenes = S.project.scenes;
+  var ids = scenes.map(function(s){ return s.id; });
+  var targeted = {};
+  scenes.forEach(function(sc){
+    sc.blocks.forEach(function(b){
+      if(b.type === 'choice'){
+        targeted[sc.id] = true;
+        (b.options || []).forEach(function(o){ if(o.target) targeted[o.target] = true; });
+      }
+    });
+  });
+  var result = {};
+  for(var i = 0; i < scenes.length; i++){
+    var sc = scenes[i];
+    var nxt = sc.next || '';
+    if(nxt === '@return'){ result[sc.id] = '@return'; continue; }
+    if(ids.indexOf(nxt) >= 0 && nxt !== sc.id){ result[sc.id] = nxt; continue; }
+    var j = i + 1;
+    if(targeted[sc.id]){ while(j < scenes.length && targeted[scenes[j].id]) j++; }
+    result[sc.id] = j < scenes.length ? scenes[j].id : '@return';
+  }
+  return result;
+}
+function nextTargetLabel(id){ if(!id || id === '@return') return '回到原版第一章'; var s = findScene(id); return s ? ('「' + s.name + '」') : '（已删除）'; }
+function nextAutoLabel(sc){
+  var tmp = clone(S.project);
+  var m = computeNextsClient();
+  // compute auto ignoring explicit sc.next
+  var saved = sc.next; sc.next = '';
+  var auto = computeNextsClient()[sc.id];
+  sc.next = saved;
+  return auto;
+}
+/* ---------- render ---------- */
+function renderAll(){
+  if(!S.project) return;
+  normalizeClient();
+  renderHeader();
+  renderSceneTabs();
+  renderFlowBar();
+  renderBlocks();
+  renderProperties();
+  renderStageNow();
+  updateUndoButtons();
+  scheduleValidate();
+}
+function renderHeader(){
+  var pn = $('projName');
+  if(pn && document.activeElement !== pn) pn.value = S.project.name || '';
+}
+function renderDeployedState(){
+  var el = $('deployState');
+  if(!el) return;
+  if(S.deployed && S.deployed.length){
+    el.textContent = '⚠ 游戏已部署：' + S.deployed.map(function(x){ return x.name; }).join('、') + '（玩完记得还原）';
+    el.className = 'deploy-state on';
+  } else {
+    el.textContent = '';
+    el.className = 'deploy-state';
+  }
+}
+function renderSceneTabs(){
+  var targetSet = {};
+  S.project.scenes.forEach(function(sc){
+    sc.blocks.forEach(function(b){ if(b.type === 'choice'){ (b.options || []).forEach(function(o){ if(o.target) targetSet[o.target] = true; }); } });
+  });
+  var html = S.project.scenes.map(function(sc, i){
+    var hasChoice = sc.blocks.some(function(b){ return b.type === 'choice'; });
+    var icon = sc.id === S.project.start ? '▶' : (hasChoice ? '🔀' : (targetSet[sc.id] ? '🌿' : '🎬'));
+    return '<button class="scene-tab' + (sc.id === S.sceneId ? ' active' : '') + '" onclick="selectScene(\'' + sc.id + '\')" title="' + esc(sc.name) + '"><span class="st-icon">' + icon + '</span><span class="st-name">' + esc(sc.name) + '</span></button>';
+  }).join('');
+  html += '<button class="scene-tab add" onclick="addScene()" title="新建一幕">＋ 新的一幕</button>';
+  $('sceneTabs').innerHTML = html;
+}
+function renderFlowBar(){
+  var sc = curScene();
+  var fb = $('flowBar');
+  if(!sc){ fb.innerHTML = ''; return; }
+  var hasChoice = sc.blocks.some(function(b){ return b.type === 'choice'; });
+  if(hasChoice){
+    var ch = sc.blocks.find(function(b){ return b.type === 'choice'; });
+    var opts = (ch.options || []).map(function(o){ var t = o.target || computeNextsClient()[sc.id]; return '<span class="flow-pill">' + esc(o.text || '选项') + ' → ' + esc(nextTargetLabel(t).replace(/[「」]/g,'')) + '</span>'; }).join('');
+    fb.innerHTML = '<span>🔀 玩家选择后跳到：</span>' + (opts || '<span class="flow-pill">（还没有选项）</span>') + '<span style="margin-left:auto;">提示：选择支自动放在本幕最后</span>';
+    fb.innerHTML = '<span>🔀 玩家选择后跳到：</span>' + (opts || '<span class="flow-pill">（还没有选项）</span>') + '<button class="btn small ghost" style="margin-left:auto;padding:2px 9px;font-size:11px;" onclick="showSceneProps()">⚙ 本幕设置</button><span>提示：选择支自动放在本幕最后</span>';
+    return;
+  }
+  var m = computeNextsClient();
+  var currentVal = sc.next || '';
+  var optsHtml = '<option value="">自动（' + esc(nextTargetLabel(m[sc.id]).replace(/[「」]/g,'')) + '）</option>';
+  S.project.scenes.forEach(function(o){ if(o.id !== sc.id){ optsHtml += '<option value="' + o.id + '"' + (currentVal === o.id ? ' selected' : '') + '>跳到「' + esc(o.name) + '」</option>'; } });
+  optsHtml += '<option value="@return"' + (currentVal === '@return' ? ' selected' : '') + '>回到原版第一章</option>';
+  fb.innerHTML = '<span>本幕结束后 →</span><select onchange="setSceneNext(this.value)">' + optsHtml + '</select><span style="margin-left:auto;">共 ' + sc.blocks.length + ' 块积木</span>';
+  fb.innerHTML = '<span>本幕结束后 →</span><select onchange="setSceneNext(this.value)">' + optsHtml + '</select><button class="btn small ghost" style="margin-left:auto;padding:2px 9px;font-size:11px;" onclick="showSceneProps()">⚙ 本幕设置</button><span>共 ' + sc.blocks.length + ' 块积木</span>';
+}
+function blockSummaryHtml(b){
+  if(b.type === 'say'){
+    var t = plainText(String(b.text || ''));
+    return esc(t || '（空台词，点开右边写内容）');
+  }
+  if(b.type === 'bg'){ return '切换到背景「' + esc(b.name || '') + '」' + (b.ms ? ' · ' + b.ms + 'ms' : ''); }
+  if(b.type === 'bgm'){ return '播放音乐「' + esc(b.name || '') + '」'; }
+  if(b.type === 'show'){ var s = '「' + (b.name || '') + '」登场 · ' + (POS_LABEL[b.pos] || '中间'); if(b.expr) s += ' · 表情 ' + b.expr; return esc(s); }
+  if(b.type === 'hide'){ return '「' + esc(b.name || '') + '」退场'; }
+  if(b.type === 'face'){ var f = '「' + (b.name || '') + '」换表情'; if(b.expr) f += ' → ' + b.expr; if(b.dress) f += ' · 服装 ' + b.dress; if(b.ms) f += ' · ' + b.ms + 'ms'; return esc(f); }
+  if(b.type === 'move'){ return '「' + (b.name || '') + '」移动到 ' + (POS_LABEL[b.pos] || '中间') + (b.ms ? ' · ' + b.ms + 'ms' : ''); }
+  if(b.type === 'wait'){ return '等待 ' + (b.ms || 0) + ' 毫秒'; }
+  if(b.type === 'choice'){ return '玩家选择'; }
+  return '';
+}
+function blockSubText(b){
+  if(b.type === 'say') return b.speaker ? ('说话人：' + b.speaker) : '旁白';
+  if(b.type === 'bg') return '画面';
+  if(b.type === 'bgm') return '声音';
+  if(b.type === 'show') return POS_LABEL[b.pos] || '中间';
+  if(b.type === 'hide') return '退场';
+  if(b.type === 'face') return '表情' + (b.expr ? ' ' + b.expr : '');
+  if(b.type === 'move') return '→ ' + (POS_LABEL[b.pos] || '中间');
+  if(b.type === 'wait') return (b.ms || 0) + 'ms';
+  if(b.type === 'choice') return '幕尾 · 玩家选择';
+  return '';
+}
+function blockHtml(b, idx, sc, total){
+  var meta = TYPE_META[b.type] || {label:b.type, icon:'▪', cls:'say'};
+  var selected = b.id === S.selectedBlockId ? ' selected' : '';
+  var opts = '';
+  if(b.type === 'choice'){
+    opts = '<div class="b-options">' + (b.options || []).map(function(o, i){
+      var tgt = o.target || computeNextsClient()[sc.id];
+      return '<div class="b-opt"><span>' + (i + 1) + '. ' + esc(o.text || '选项') + '</span><span class="target">→ ' + esc(nextTargetLabel(tgt).replace(/[「」]/g,'')) + '</span></div>';
+    }).join('') + '</div>';
+  }
+  return '<div class="block ' + meta.cls + selected + '" data-bid="' + b.id + '" draggable="true" onclick="selectBlock(\'' + b.id + '\', event)" ondragstart="onBlockDragStart(event, \'' + b.id + '\')" ondragover="onBlockDragOver(event)" ondragleave="onBlockDragLeave(event)" ondrop="onBlockDrop(event, \'' + b.id + '\')" ondragend="onDragEnd()">' +
+    '<span class="drag-handle" title="按住拖动排序">⠿</span>' +
+    '<span class="b-icon">' + meta.icon + '</span>' +
+    '<div class="b-main"><div class="b-head"><span class="b-title">' + meta.label + '</span><span class="b-sub">' + esc(blockSubText(b)) + '</span></div>' +
+    (b.type === 'choice' ? '' : '<div class="b-text">' + blockSummaryHtml(b) + '</div>') + opts + '</div>' +
+    '<div class="b-ctrl">' +
+      '<button onclick="moveBlock(\'' + b.id + '\', -1, event)" title="上移" ' + (idx === 0 ? 'disabled style="opacity:.35"' : '') + '>↑</button>' +
+      '<button onclick="moveBlock(\'' + b.id + '\', 1, event)" title="下移" ' + (idx === total - 1 ? 'disabled style="opacity:.35"' : '') + '>↓</button>' +
+      '<button onclick="duplicateBlock(\'' + b.id + '\', event)" title="复制一块">⧉</button>' +
+      '<button onclick="deleteBlock(\'' + b.id + '\', event)" title="删除这块">✕</button>' +
+    '</div></div>';
+}
+function renderBlocks(){
+  var sc = curScene();
+  var wrap = $('blocksWrap');
+  var st = wrap.scrollTop;
+  if(!sc || !sc.blocks.length){
+    $('blocks').innerHTML = '<div class="empty-state" id="blocksEmpty">' +
+      '<div class="e-icon">🎬</div><div class="e-title">' + (sc && sc.blocks.length ? '' : '这一幕还是空的') + '</div>' +
+      '<div class="e-text">从左边点一块积木开始吧！<br>不会做？先点「✨ 载入示例」看看一个完整的小故事。</div>' +
+      '<div class="e-btns"><button class="btn small primary" onclick="addBlock(\'say\')">💬 加一句台词</button><button class="btn small ghost" onclick="addBlock(\'bg\')">🖼️ 换背景</button><button class="btn small ghost" onclick="addBlock(\'show\')">🧍 显示立绘</button><button class="btn small ghost" onclick="loadDemo()">✨ 载入示例</button></div>' +
+      '</div>';
+    $('blocksHint').textContent = '';
+    wrap.scrollTop = 0;
+    return;
+  }
+  $('blocks').innerHTML = sc.blocks.map(function(b, i){ return blockHtml(b, i, sc, sc.blocks.length); }).join('');
+  $('blocksHint').textContent = '☝ 点一块积木修改内容 · 按住 ⠿ 拖动可以调整顺序';
+  wrap.scrollTop = st;
+}
+function refreshSelectedBlockSummary(){
+  var b = curBlock(); if(!b) return;
+  var sc = curScene(); if(!sc) return;
+  var idx = sc.blocks.findIndex(function(x){ return x.id === b.id; });
+  var node = document.querySelector('[data-bid="' + b.id + '"]');
+  if(!node) return;
+  var tmp = document.createElement('div');
+  tmp.innerHTML = blockHtml(b, idx, sc, sc.blocks.length);
+  var fresh = tmp.firstChild;
+  node.parentNode.replaceChild(fresh, node);
+}
+function renderProperties(){
+  var b = curBlock();
+  var body = $('propsBody');
+  var hint = $('propsHint');
+  if(!b){
+    hint.textContent = '场景设置';
+    body.innerHTML = scenePropsHtml();
+    return;
+  }
+  var meta = TYPE_META[b.type] || {label:b.type, icon:'▪', cls:'say'};
+  hint.textContent = meta.label + '积木';
+  var html = '<div class="prop-title"><span class="pt-icon cat-' + meta.cls + '" style="background:var(--' + meta.cls + ')">' + meta.icon + '</span>' + meta.label + '<span style="margin-left:auto;font-size:11px;font-weight:600;color:#9298b8;">修改马上生效</span></div>';
+  if(b.type === 'say'){
+    html += '<label class="field"><span>说话人 <span class="f-hint">留空就是旁白</span></span><input id="pSpeaker" list="charList" value="' + esc(b.speaker || '') + '" placeholder="例如：由月（留空 = 旁白）" oninput="updateField(\'speaker\', this.value)" onchange="pushHistory()"></label>';
+    html += '<label class="field"><span>台词内容</span><textarea id="pText" rows="4" placeholder="在这里写角色要说的话…" oninput="updateField(\'text\', this.value)" onchange="pushHistory()">' + esc(b.text || '') + '</textarea></label>';
+    html += '<div style="display:flex;flex-wrap:wrap;gap:4px;align-items:center;margin:-4px 0 8px"><span style="font-size:11px;color:#8b92b2">高亮：</span>' + HL_NAMES.map(function(c){ return '<button type="button" class="btn small ghost" style="padding:2px 7px;font-size:11px;color:' + HL_COLORS[c] + '" onclick="insertHighlight(\'' + c + '\')" title="选中文字点颜色高亮/改色；不选插入 {' + c + ':}">' + c + '</button>'; }).join('') + '<button type="button" class="btn small ghost" style="padding:2px 7px;font-size:11px" onclick="clearHighlight()" title="清除选区或整句高亮">清除</button></div>';
+    html += '<label class="field"><span>语音（可选）<span class="f-hint">留空就没有语音</span></span><select id="pVoice" onchange="updateField(\'voice\', this.value, true)">' + voiceOptionsHtml(b.voice) + '</select></label>';
+    if(b.voice) html += '<div class="audio-row">' + audioBtnHtml('voice', b.voice, false) + '<span class="audio-note">试听这句语音</span></div>';
+    html += '<div class="hint-box">💡 <b>台词积木</b>会在舞台底部显示对话框。想写旁白，把说话人留空就行。</div>';
+  } else if(b.type === 'bg'){
+    html += '<label class="field"><span>背景素材</span><select onchange="setBgName(this.value)">' + bgOptions(b.name) + '</select></label>';
+    if(b.name) html += '<div class="prop-preview"><img class="bg-thumb" src="' + bgThumbUrl(b.name, 240) + '" onerror="this.style.display=\'none\'" alt=""><div class="pp-meta">当前背景<br><b>' + esc(b.name) + '</b></div></div>';
+    var bgList = (S.assets.bgs || []);
+    if(bgList.length){
+      html += '<div class="field"><span>从缩略图里挑一张 <span class="f-hint">共 ' + bgList.length + ' 张</span></span><div class="asset-pick">' + bgList.map(function(n){
+        return '<button type="button" class="asset-tile' + (n === b.name ? ' active' : '') + '" onclick="setBgName(\'' + jsq(n) + '\')" title="' + esc(n) + '"><img src="' + bgThumbUrl(n, 240) + '" loading="lazy" alt=""><span>' + esc(n) + '</span></button>';
+      }).join('') + '</div></div>';
+    }
+    html += '<label class="field"><span>切换时长（毫秒）</span><input type="number" min="0" step="50" value="' + (b.ms || 300) + '" oninput="updateField(\'ms\', this.value)" onchange="pushHistory()"></label>';
+    html += '<div class="hint-box">💡 在游戏里会整屏淡入换成这张背景；舞台和预览都直接使用真实背景图。</div>';
+  } else if(b.type === 'bgm'){
+    html += '<label class="field"><span>音乐素材</span><select onchange="updateField(\'name\', this.value, true)">' + bgmOptions(b.name) + '</select></label>';
+    html += '<div class="audio-row">' + audioBtnHtml('bgm', b.name, true) + '<span class="audio-note">现在就能试听（循环播放）</span></div>';
+    html += '<div class="hint-box">💡 选中后舞台左上角会出现 🎵 标签；进游戏会自动循环播放，预览试玩时也会真的响起来。</div>';
+  } else if(b.type === 'show'){
+    html += '<label class="field"><span>角色名字</span><select onchange="updateField(\'name\', this.value, true)">' + charOptions(b.name) + '</select></label>';
+    html += '<div class="field"><span>站的位置</span><div class="seg">' + ['left','center','right'].map(function(p){ return '<button class="seg-btn' + (b.pos === p ? ' active' : '') + '" onclick="setShowPos(\'' + p + '\')">' + POS_LABEL[p] + '</button>'; }).join('') + '</div></div>';
+    html += '<label class="field"><span>服装</span><select onchange="setDress(this.value)">' + dressOptionsHtml(b.name, b.dress) + '</select></label>';
+    html += facePickerHtml(b, false);
+    html += '<div class="hint-box">💡 立绘会站在舞台的' + (POS_LABEL[b.pos] || '中间') + '。点上面的按钮换位置、换服装或表情，舞台立刻生效。</div>';
+  } else if(b.type === 'hide'){
+    html += '<label class="field"><span>让哪个角色退场</span><select onchange="updateField(\'name\', this.value, true)">' + charOptions(b.name) + '</select></label>';
+    html += '<div class="hint-box">💡 隐藏之后，舞台上的这个角色会消失。</div>';
+  } else if(b.type === 'face'){
+    html += '<label class="field"><span>角色名字</span><select onchange="updateField(\'name\', this.value, true)">' + charOptions(b.name) + '</select></label>';
+    html += '<label class="field"><span>服装</span><select onchange="setDress(this.value)">' + dressOptionsHtml(b.name, b.dress) + '</select></label>';
+    html += facePickerHtml(b, true);
+    html += '<label class="field"><span>切换时长（毫秒，可选）</span><input type="number" min="0" step="50" value="' + (b.ms || 0) + '" oninput="updateField(\'ms\', this.value)" onchange="pushHistory()"></label>';
+    html += '<div class="hint-box">💡 给已经在舞台上的角色换一个表情（或服装），不会重新登场；点表情数字立刻在舞台和预览里生效。</div>';
+  } else if(b.type === 'move'){
+    html += '<label class="field"><span>角色名字</span><select onchange="updateField(\'name\', this.value, true)">' + charOptions(b.name) + '</select></label>';
+    html += '<div class="field"><span>移动到</span><div class="seg">' + ['left','center','right'].map(function(p){ return '<button class="seg-btn' + (b.pos === p ? ' active' : '') + '" onclick="setMovePos(\'' + p + '\')">' + POS_LABEL[p] + '</button>'; }).join('') + '</div></div>';
+    html += '<label class="field"><span>移动时长（毫秒）</span><input type="number" min="0" step="50" value="' + (b.ms || 300) + '" oninput="updateField(\'ms\', this.value)" onchange="pushHistory()"></label>';
+    html += '<div class="hint-box">💡 把舞台上的角色移到左边、中间或右边，并保持当前表情和服装。</div>';
+  } else if(b.type === 'wait'){
+    html += '<label class="field"><span>等待时长（毫秒）</span><input type="number" min="0" step="100" value="' + (b.ms || 500) + '" oninput="updateField(\'ms\', this.value)" onchange="pushHistory()"></label>';
+    html += '<div class="field"><span>快速选择</span><div class="chips"><button class="chip" onclick="setWait(200)">0.2 秒</button><button class="chip" onclick="setWait(500)">0.5 秒</button><button class="chip" onclick="setWait(1000)">1 秒</button><button class="chip" onclick="setWait(2000)">2 秒</button></div></div>';
+    html += '<div class="hint-box">💡 让画面停一下，适合配合黑屏或转场制造节奏。</div>';
+  } else if(b.type === 'choice'){
+    html += '<div class="hint-box">💡 <b>选择支</b>会让玩家点一个按钮，然后跳到对应的那一幕。它永远放在本幕最后，不用自己拖。</div>';
+    html += (b.options || []).map(function(o, i){
+      return '<div class="opt-row"><input value="' + esc(o.text || '') + '" placeholder="选项 ' + (i + 1) + ' 的文字" oninput="updateOption(' + i + ',\'text\', this.value)" onchange="pushHistory()"><select onchange="setOptionTarget(' + i + ', this.value)">' + targetOptionsHtml(o.target) + '</select>' + ((b.options || []).length > 1 ? '<button class="mini-x" onclick="removeOption(' + i + ')" title="删除这个选项">✕</button>' : '') + '</div>';
+    }).join('');
+    html += '<div class="row"><button class="btn small ghost" onclick="addOption()">＋ 添加选项</button></div>';
+    html += '<div class="hint-box">🌿 选「＋ 新建分支场景…」会立刻创建新的一幕，并在那里接着写专属剧情。两个分支都写完后，可以在分支场景的「本幕结束后」里把它们接回汇合！</div>';
+  }
+  body.innerHTML = html;
+}
+function scenePropsHtml(){
+  var sc = curScene();
+  if(!sc) return '';
+  var isStart = sc.id === S.project.start;
+  var total = 0;
+  S.project.scenes.forEach(function(x){ total += (x.blocks || []).length; });
+  var m = computeNextsClient();
+  var cur = sc.next || '';
+  var opts = '<option value="">自动（' + esc(nextTargetLabel(m[sc.id]).replace(/[「」]/g,'')) + '）</option>';
+  S.project.scenes.forEach(function(o){ if(o.id !== sc.id){ opts += '<option value="' + o.id + '"' + (cur === o.id ? ' selected' : '') + '>跳到「' + esc(o.name) + '」</option>'; } });
+  opts += '<option value="@return"' + (cur === '@return' ? ' selected' : '') + '>回到原版第一章</option>';
+  var html = '<div class="prop-title">🎬 场景设置 <span style="font-size:11px;font-weight:600;color:#9298b8;margin-left:auto;">点积木可编辑内容</span></div>';
+  html += '<div class="stat-line"><span>本幕 <b>' + sc.blocks.length + '</b> 块积木</span><span>全作品 <b>' + S.project.scenes.length + '</b> 幕 / <b>' + total + '</b> 块</span></div>';
+  html += '<label class="field"><span>本幕名称</span><input value="' + esc(sc.name) + '" placeholder="例如：开场" onchange="renameScene(this.value)"></label>';
+  html += '<label class="field"><span>本幕结束后去哪</span><select onchange="setSceneNext(this.value)">' + opts + '</select></label>';
+  html += '<div class="row">';
+  html += '<button class="btn small ' + (isStart ? 'primary' : 'ghost') + '" onclick="setStartScene()">' + (isStart ? '▶ 当前是开场' : '▶ 设为开场') + '</button>';
+  html += '<button class="btn small ghost" onclick="duplicateScene()">⧉ 复制本幕</button>';
+  html += '<button class="btn small danger-soft" onclick="deleteScene()"' + (S.project.scenes.length <= 1 ? ' disabled style="opacity:.45"' : '') + '>🗑 删除本幕</button>';
+  html += '</div>';
+  html += '<div class="hint-box">💡 想看/改哪块积木的内容，直接点中间那块积木。<br>新建一幕用剧本上方的「＋ 新的一幕」。多个分支场景会自动跳过彼此，汇合到后面的第一幕（也可以在这里手动指定）。</div>';
+  html += '<div class="row"><button class="btn small ghost" onclick="addBlock(\'say\')">💬 加一句台词</button><button class="btn small ghost" onclick="addBlock(\'bg\')">🖼️ 换背景</button></div>';
+  return html;
+}
+function bgOptions(cur){
+  var list = (S.assets.bgs || []).slice();
+  if(cur && list.indexOf(cur) < 0) list.unshift(cur);
+  if(!list.length) list = ['空_昼','空_夜','学院_教室a','画面_黒','画面_白'];
+  return list.map(function(n){ return '<option value="' + esc(n) + '"' + (n === cur ? ' selected' : '') + '>' + esc(n) + '</option>'; }).join('');
+}
+function bgmOptions(cur){
+  var list = (S.assets.bgms || []).slice();
+  if(cur && list.indexOf(cur) < 0) list.unshift(cur);
+  if(!list.length) list = ['bgm24','bgm12'];
+  return list.map(function(n){ return '<option value="' + esc(n) + '"' + (n === cur ? ' selected' : '') + '>' + esc(n) + '</option>'; }).join('');
+}
+function charOptions(cur){
+  var list = ((S.tachie && S.tachie.order) ? S.tachie.order.slice() : []);
+  (S.assets.chars || []).forEach(function(n){ if(list.indexOf(n) < 0) list.push(n); });
+  if(cur && list.indexOf(cur) < 0) list.unshift(cur);
+  if(!list.length) list = ['由月','来海','天音'];
+  return list.map(function(n){ return '<option value="' + esc(n) + '"' + (n === cur ? ' selected' : '') + '>' + esc(n) + '</option>'; }).join('');
+}
+function targetOptionsHtml(sel){
+  var sc = curScene();
+  var html = '<option value=""' + (!sel ? ' selected' : '') + '>自动接着往下演</option>';
+  S.project.scenes.forEach(function(o){ if(sc && o.id === sc.id) return; html += '<option value="' + o.id + '"' + (sel === o.id ? ' selected' : '') + '>' + (sel === o.id || !sel ? '' : '') + '跳到「' + esc(o.name) + '」</option>'; });
+  html += '<option value="__new__">＋ 新建分支场景…</option>';
+  return html;
+}
+/* ---------- tachie / face / audio helpers (2026-12-16) ---------- */
+function tachieData(){ return S.tachie || (S.assets && S.assets.tachie) || {}; }
+function tachieInfo(name){
+  var t = tachieData(); if(!t || !t.chars) return null;
+  var alias = {'乃爱':'乃愛', '风实花':'風実花', '辉耶':'かぐ耶'};
+  return t.chars[name] || t.chars[alias[name]] || null;
+}
+function dressListFor(name){ var info = tachieInfo(name); return info && info.order ? info.order.slice() : []; }
+function faceListFor(name, dress){
+  var info = tachieInfo(name); if(!info || !info.dresses) return [];
+  if(dress && info.dresses[dress]) return info.dresses[dress].slice();
+  var first = info.order && info.order[0];
+  return (first && info.dresses[first]) ? info.dresses[first].slice() : [];
+}
+function faceUrl(name, dress, expr, w){ return '/api/studio/asset?kind=char&name=' + encodeURIComponent(name || '') + '&expr=' + encodeURIComponent(expr || '') + '&dress=' + encodeURIComponent(dress || '') + (w ? '&w=' + w : ''); }
+function bgThumbUrl(name, w){ return '/api/studio/asset?kind=bg&name=' + encodeURIComponent(name || '') + '&w=' + (w || 240); }
+function voiceLabel(v){ var s = String(v || ''); return s.split('|')[0] || s; }
+function dressOptionsHtml(name, cur){
+  var list = dressListFor(name);
+  if(cur && list.indexOf(cur) < 0) list.unshift(cur);
+  var html = '<option value=""' + (!cur ? ' selected' : '') + '>' + (list[0] ? ('默认服装（' + esc(list[0]) + '）') : '默认服装') + '</option>';
+  list.forEach(function(d){ html += '<option value="' + esc(d) + '"' + (d === cur ? ' selected' : '') + '>' + esc(d) + '</option>'; });
+  return html;
+}
+function voiceOptionsHtml(cur){
+  var list = (S.assets.voices || []).slice();
+  if(cur && list.indexOf(cur) < 0) list.unshift(cur);
+  var html = '<option value=""' + (!cur ? ' selected' : '') + '>（无语音 / 静音）</option>';
+  list.forEach(function(v){ html += '<option value="' + esc(v) + '"' + (v === cur ? ' selected' : '') + '>' + esc(voiceLabel(v)) + '</option>'; });
+  return html;
+}
+function charBeforeExpr(name, b){
+  try {
+    var sc = curScene(); if(!sc || !b) return '';
+    var idx = sc.blocks.findIndex(function(x){ return x.id === b.id; });
+    var prevId = idx > 0 ? sc.blocks[idx - 1].id : null;
+    var st = computeStageState(sc.id, prevId);
+    var c = st.chars && st.chars[name];
+    return c ? (c.expr || '') : '';
+  } catch(e){ return ''; }
+}
+function facePickerHtml(b, keepLabel){
+  var faces = faceListFor(b.name, b.dress);
+  if(!faces.length) return '';
+  var dressForThumb = b.dress || (dressListFor(b.name)[0] || '');
+  var defFace = faces[0] || '01';
+  var defaultImg = keepLabel ? (charBeforeExpr(b.name, b) || defFace) : defFace;
+  function tile(value, imgExpr, label, active){
+    var src = '/api/studio/asset?kind=face&name=' + encodeURIComponent(b.name || '') + '&expr=' + encodeURIComponent(imgExpr || '') + '&dress=' + encodeURIComponent(dressForThumb) + '&w=96';
+    return '<button type="button" class="face-chip' + (active ? ' active' : '') + '" title="表情 ' + esc(label) + '" onclick="setExpr(\'' + jsq(value) + '\')"><img loading="lazy" src="' + src + '" alt="" onerror="this.style.visibility=\'hidden\'"><span class="fc-label">' + esc(label) + '</span></button>';
+  }
+  var html = '<div class="field face-field"><span>表情 <span class="f-hint">共 ' + faces.length + ' 个，点小头像立刻换</span></span><div class="face-grid">';
+  html += tile('', defaultImg, keepLabel ? '不变' : '默认', !b.expr);
+  faces.forEach(function(f){ html += tile(f, f, f, String(b.expr) === String(f)); });
+  html += '</div></div>';
+  var thumbExpr = b.expr || (keepLabel ? (charBeforeExpr(b.name, b) || '01') : '01');
+  var curLabel = b.expr || (keepLabel ? '保持不变' : '默认');
+  html += '<div class="prop-preview"><img src="' + faceUrl(b.name, dressForThumb, thumbExpr, 160) + '" onerror="this.style.display=\'none\'" alt=""><div class="pp-meta">当前表情：<b>' + esc(curLabel) + '</b><br>' + esc(b.name) + ' · ' + esc(dressForThumb || '默认服装') + '<br><span style="color:#a0a6c4;">点小头像直接换表情；带 h 的是脸颊泛红差分</span></div></div>';
+  return html;
+}
+function setExpr(face){ var b = curBlock(); if(!b) return; mutate(function(){ b.expr = face || ''; }); }
+function setDress(dress){ var b = curBlock(); if(!b) return; mutate(function(){ b.dress = dress || ''; }); }
+function setBgName(name){ var b = curBlock(); if(!b || b.type !== 'bg') return; mutate(function(){ b.name = name || ''; }); }
+/* ---------- audio preview ---------- */
+function playAudio(kind, name, opts){
+  opts = opts || {};
+  if(!name || !kind) return;
+  var key = kind + '|' + name;
+  if(!S.audio) S.audio = {};
+  var slot = S.audio[kind];
+  if(!slot || !slot.el){ slot = {el:new Audio(), key:''}; S.audio[kind] = slot; }
+  var a = slot.el;
+  if(slot.key === key && !a.paused && !opts.force) return;
+  try { a.pause(); } catch(e){}
+  slot.key = key;
+  try {
+    a.loop = !!opts.loop;
+    a.volume = 0.8;
+    a.src = '/api/studio/audio?kind=' + encodeURIComponent(kind) + '&name=' + encodeURIComponent(name);
+    var p = a.play();
+    if(p && p.catch) p.catch(function(){});
+  } catch(e){}
+}
+function stopAudio(kind){
+  if(!S.audio) return;
+  var kinds = kind ? [kind] : Object.keys(S.audio);
+  kinds.forEach(function(k){ var slot = S.audio[k]; if(!slot) return; try { slot.el.pause(); } catch(e){} slot.key = ''; });
+}
+function isAudioPlaying(kind, name){
+  var slot = S.audio && S.audio[kind]; if(!slot || !slot.el || slot.el.paused) return false;
+  return slot.key === (kind + '|' + name);
+}
+function refreshAudioBtns(){
+  var btns = document.querySelectorAll('.audio-btn[data-aud-kind]');
+  for(var i = 0; i < btns.length; i++){
+    var btn = btns[i];
+    var on = isAudioPlaying(btn.getAttribute('data-aud-kind'), btn.getAttribute('data-aud-name'));
+    btn.classList.toggle('playing', on);
+    btn.textContent = on ? '⏹ 停止' : '▶ 试听';
+  }
+}
+function audioBtnHtml(kind, name, loop){
+  if(!name) return '';
+  return '<button type="button" class="audio-btn" data-aud-kind="' + kind + '" data-aud-name="' + esc(name) + '" data-aud-loop="' + (loop ? '1' : '0') + '" onclick="toggleAudioPreview(this)">▶ 试听</button>';
+}
+function toggleAudioPreview(btn){
+  var k = btn.getAttribute('data-aud-kind'), n = btn.getAttribute('data-aud-name');
+  var loop = btn.getAttribute('data-aud-loop') === '1';
+  if(isAudioPlaying(k, n)){ stopAudio(k); refreshAudioBtns(); return; }
+  playAudio(k, n, {loop:loop});
+  refreshAudioBtns();
+}
+/* ---------- stage ---------- */
+function bgStyleFor(name){
+  if(!name) return BG_PRESETS.default;
+  if(name.indexOf('空_昼') >= 0 || name.indexOf('空_') === 0 && name.indexOf('夜') < 0) return BG_PRESETS.sky;
+  if(name.indexOf('夜') >= 0) return BG_PRESETS.night;
+  if(name.indexOf('画面_黒') >= 0 || name.indexOf('黒') >= 0) return BG_PRESETS.dark;
+  if(name.indexOf('画面_白') >= 0 || name.indexOf('白') >= 0) return BG_PRESETS.white;
+  if(name.indexOf('学院') >= 0 || name.indexOf('教室') >= 0 || name.indexOf('廊下') >= 0 || name.indexOf('黒板') >= 0) return BG_PRESETS.classroom;
+  if(name.indexOf('自宅') >= 0 || name.indexOf('部屋') >= 0 || name.indexOf('リビング') >= 0 || name.indexOf('キッチン') >= 0) return BG_PRESETS.room;
+  if(name.indexOf('街') >= 0 || name.indexOf('通学路') >= 0) return BG_PRESETS.street;
+  if(name.indexOf('wing') >= 0) return 'linear-gradient(160deg,#dff3ff 0%,#f2e8ff 100%)';
+  return 'linear-gradient(150deg,#dfe8ff 0%,#f2e7ff 55%,#ffe4ee 100%)';
+}
+function charTheme(name){
+  var map = {
+    '由月':{hair:'#b79bf5', hair2:'#8d6be0', acc:'#ff7aa8', cloth:'#ffffff'},
+    '来海':{hair:'#8fc7f7', hair2:'#5fa4e0', acc:'#5f8ef7', cloth:'#ffffff'},
+    '天音':{hair:'#f6a6c4', hair2:'#e07aa2', acc:'#ff6b9d', cloth:'#ffffff'},
+    '木下':{hair:'#b98b6a', hair2:'#946649', acc:'#e8a23c', cloth:'#ffffff'},
+    '白石':{hair:'#cfd6e6', hair2:'#a9b3ca', acc:'#7c8cf5', cloth:'#ffffff'},
+    '風実花':{hair:'#9fd8a8', hair2:'#73b883', acc:'#46b06a', cloth:'#ffffff'},
+    '三国':{hair:'#f3b36b', hair2:'#d68c3e', acc:'#e86a4a', cloth:'#ffffff'},
+    '李空':{hair:'#5b6b9e', hair2:'#3f4d7d', acc:'#5b8def', cloth:'#ffffff'}
+  };
+  if(map[name]) return map[name];
+  var pal = [['#f3a6b8','#d97c94'],['#9fc8f5','#6fa1d8'],['#c4a6f5','#9a7bdc'],['#9fe0c2','#6fbf9b'],['#f5d28f','#d8ae5f']];
+  var h = 0; for(var i = 0; i < String(name).length; i++) h = (h * 31 + String(name).charCodeAt(i)) % 9973;
+  var c = pal[h % pal.length];
+  return {hair:c[0], hair2:c[1], acc:'#ff7aa8', cloth:'#ffffff'};
+}
+function dollSvg(name, expr){
+  var t = charTheme(name);
+  return '<svg viewBox="0 0 140 220" xmlns="http://www.w3.org/2000/svg">' +
+    '<ellipse cx="70" cy="212" rx="40" ry="6" fill="rgba(20,25,70,.22)"/>' +
+    '<path d="M30 84 C22 34 46 10 70 10 C98 10 122 34 112 86 C122 124 120 156 114 176 L102 152 L98 104 L42 104 L38 152 L26 176 C20 146 18 116 30 84Z" fill="' + t.hair2 + '"/>' +
+    '<path d="M44 136 C28 148 22 190 20 218 L120 218 C118 190 112 148 96 136 L70 126 Z" fill="' + t.cloth + '"/>' +
+    '<path d="M44 136 C30 148 24 190 22 218 L32 218 C34 186 40 152 52 140 Z" fill="rgba(120,140,200,.16)"/>' +
+    '<path d="M96 136 C110 148 116 190 118 218 L108 218 C106 186 100 152 88 140 Z" fill="rgba(120,140,200,.16)"/>' +
+    '<rect x="58" y="112" width="24" height="24" rx="8" fill="#ffe0ca"/>' +
+    '<path d="M52 132 L70 152 L88 132 L81 127 L70 139 L59 127 Z" fill="#3a4a8f"/>' +
+    '<path d="M70 152 L57 164 L70 168 L83 164 Z" fill="' + t.acc + '"/>' +
+    '<ellipse cx="70" cy="84" rx="27" ry="30" fill="#ffead9"/>' +
+    '<path d="M42 76 C43 40 57 27 71 27 C88 27 100 42 100 78 C92 64 86 56 80 52 C78 64 72 68 68 54 C61 65 52 71 42 76Z" fill="' + t.hair + '"/>' +
+    '<ellipse cx="59" cy="90" rx="5.2" ry="7" fill="#3a3158"/><ellipse cx="81" cy="90" rx="5.2" ry="7" fill="#3a3158"/>' +
+    '<circle cx="60.5" cy="87" r="2" fill="#fff"/><circle cx="82.5" cy="87" r="2" fill="#fff"/>' +
+    '<ellipse cx="49" cy="101" rx="4.5" ry="2.4" fill="rgba(255,130,150,.35)"/><ellipse cx="91" cy="101" rx="4.5" ry="2.4" fill="rgba(255,130,150,.35)"/>' +
+    '<path d="M64 103 Q70 108 76 103" stroke="#a05a6a" stroke-width="2" fill="none" stroke-linecap="round"/>' +
+    (expr && String(expr).indexOf('笑') >= 0 ? '<path d="M62 100 Q70 112 78 100" stroke="#a05a6a" stroke-width="2.2" fill="#ffb7c5" stroke-linecap="round"/>' : '') +
+    '</svg>';
+}
+/* 真实立绘按游戏 1280x720 坐标摆位（与 krkr 构建的 _pos_xy 一致）：1cqw = 12.8 游戏像素 */
+function onStageCharLoad(img){
+  var wrap = img.parentNode, nw = img.naturalWidth, nh = img.naturalHeight;
+  if(!wrap || !nw || !nh) return;
+  var name = wrap.getAttribute('data-name') || '';
+  var pos = wrap.getAttribute('data-pos') || 'center';
+  var top = 34;
+  if(name === '来海') top = 30; else if(name === '乃愛') top = 46;
+  var left;
+  if(pos === 'left') left = 40;
+  else if(pos === 'right') left = 1240 - nw;
+  else left = (1280 - nw) / 2;
+  wrap.style.left = (left / 12.8) + 'cqw';
+  wrap.style.right = 'auto';
+  wrap.style.top = (top / 12.8) + 'cqw';
+  wrap.style.width = (nw / 12.8) + 'cqw';
+  wrap.style.height = (nh / 12.8) + 'cqw';
+  wrap.classList.add('has-img');
+}
+function renderStage(state, opts){
+  opts = opts || {};
+  var stage = $('stage');
+  if(!stage) return;
+  var bg = state && state.bg && state.bg.name ? state.bg.name : '';
+  var bgm = state && state.bgm ? state.bgm : '';
+  var chars = state && state.chars ? state.chars : {};
+  var bgImg = bg ? '<img src="/api/studio/asset?kind=bg&name=' + encodeURIComponent(bg) + '" onerror="this.style.display=\'none\'" alt="">' : '';
+  var html = '<div class="stage-bg" style="background:' + bgStyleFor(bg) + '">' + bgImg + '</div><div class="stage-vignette"></div>';
+  var posOrder = ['left','center','right'];
+  posOrder.forEach(function(pos){
+    for(var name in chars){
+      if(!Object.prototype.hasOwnProperty.call(chars, name)) continue;
+      var c = chars[name] || {};
+      if((c.pos || 'center') === pos){
+        var aq = '/api/studio/asset?kind=char&name=' + encodeURIComponent(name) + '&expr=' + encodeURIComponent(c.expr || '') + '&dress=' + encodeURIComponent(c.dress || '');
+         html += '<div class="stage-char ' + pos + '" data-name="' + esc(name) + '" data-pos="' + pos + '"><img class="char-img" src="' + aq + '" onload="onStageCharLoad(this)" onerror="this.remove()" alt=""><div class="char-doll">' + dollSvg(name, c.expr) + '</div></div>';
+      }
+    }
+  });
+  var sc = (opts.preview && S.preview && S.preview.sceneId) ? findScene(S.preview.sceneId) : curScene();
+  html += '<div class="stage-top"><div class="stage-chip">' + (bgm ? ('🎵 ' + esc(bgm)) : '') + '</div><div class="stage-chip">' + (sc ? ('🎬 ' + esc(sc.name)) : '') + '</div></div>';
+  if(state && state.choice && state.choice.length){
+    html += '<div class="stage-choice"><div class="choice-caption">请选择</div>' + state.choice.map(function(o, i){
+      if(opts.preview){ return '<button class="choice-btn" onclick="previewChoose(' + i + ', event)">' + esc(o.text || '选项') + '<span class="choice-arrow">▸</span></button>'; }
+      return '<div class="choice-btn">' + esc(o.text || '选项') + '<span class="choice-arrow">▸</span></div>';
+    }).join('') + '</div>';
+  }
+  if(state && state.dialogue){
+    var spk = state.dialogue.speaker || '';
+    var spkChar = spk && chars[spk] ? chars[spk] : null;
+    var hasAv = !!(spk && (spkChar || tachieInfo(spk)));
+    var avHtml = '';
+    if(hasAv){
+      var avDress = spkChar ? (spkChar.dress || '') : '';
+      var avExpr = spkChar ? (spkChar.expr || '') : '';
+      var avSrc = '/api/studio/asset?kind=face&name=' + encodeURIComponent(spk) + '&expr=' + encodeURIComponent(avExpr) + '&dress=' + encodeURIComponent(avDress) + '&w=220';
+      avHtml = '<img class="stage-avatar" src="' + avSrc + '" onerror="this.remove()" alt="">';
+    }
+    html += avHtml + '<div class="stage-dialog' + (spk ? ' has-speaker' : '') + (hasAv ? ' has-avatar' : '') + '">' + (spk ? '<div class="speaker-tag">' + esc(spk) + '</div>' : '') + '<div class="dialog-text">' + richTextHtml(state.dialogue.text || '') + '</div></div>';
+  }
+  if(opts.preview && S.preview && S.preview.waiting === 'say' && !opts.end){ html += '<div class="stage-nexthint">点击继续 ▸</div>'; }
+  if(opts.empty && !opts.preview){ html += '<div class="stage-empty-hint"><div class="big">🎭</div><span>这一幕还是空的，加一块积木试试！</span></div>'; }
+  if(opts.end){
+    html += '<div class="stage-end" onclick="event.stopPropagation()"><div class="end-icon">🎉</div><div class="end-title">' + esc(opts.endMsg || '故事演完啦') + '</div><div class="end-sub">预览到此结束，可以关闭预览继续修改</div><div class="end-btns"><button onclick="restartPreview(); event.stopPropagation()">🔄 再看一遍</button><button class="ghost2" onclick="stopPreview(); event.stopPropagation()">⏹ 退出预览</button></div></div>';
+  }
+  stage.innerHTML = html;
+}
+function renderStageNow(){
+  if(S.preview){
+    var pv = S.preview;
+    renderStage(pv.state || initialStageState(), {preview:true, end:pv.done, endMsg:pv.endMsg});
+    updateStageHeader();
+    return;
+  }
+  var sc = curScene();
+  if(!sc) return;
+  var empty = sc.blocks.length === 0;
+  var state = null;
+  // 编辑态预览：选中 bg/bgm/立绘/表情/移动/隐藏 等非台词积木时，按它之后（或它自己）的下一句台词来摆舞台，保证画面和台词是同一时刻的完整场景
+  var selIdx = -1;
+  if(!empty && S.selectedBlockId) selIdx = sc.blocks.findIndex(function(b){ return b.id === S.selectedBlockId; });
+  if(!empty && selIdx >= 0 && sc.blocks[selIdx].type !== 'say' && sc.blocks[selIdx].type !== 'choice'){
+    for(var ni = selIdx + 1; ni < sc.blocks.length; ni++){
+      if(sc.blocks[ni].type === 'say'){ state = computeStageState(sc.id, sc.blocks[ni].id); break; }
+    }
+  }
+  if(!state) state = computeStageState(sc.id, S.selectedBlockId);
+  // 末尾没有后续台词时，也把之前最近的一句台词补进对话框
+  if(!empty && !state.dialogue && !(state.choice && state.choice.length)){
+    state.dialogue = previewDialogueFor(sc, S.selectedBlockId);
+  }
+  renderStage(state, {empty:empty});
+  updateStageHeader();
+}
+function updateStageHeader(){
+  var hint = $('stageHint'), btns = $('stageBtns');
+  if(!hint || !btns) return;
+  if(S.preview){
+    hint.innerHTML = '<span class="live-dot"></span> 预览试玩中 · 点击舞台继续';
+    btns.innerHTML = '<button class="mini-btn" onclick="restartPreview()">🔄 重来</button><button class="mini-btn" onclick="stopPreview()">⏹ 退出</button>';
+  } else {
+    hint.innerHTML = '<span class="live-dot"></span> 随选中的积木实时更新';
+    btns.innerHTML = '';
+  }
+}
+function findPathTo(targetId){
+  var scenes = S.project.scenes;
+  var start = S.project.start || scenes[0].id;
+  if(start === targetId) return [start];
+  var nexts = computeNextsClient();
+  var q = [[start]];
+  var seen = {}; seen[start] = true;
+  while(q.length){
+    var path = q.shift();
+    var curId = path[path.length - 1];
+    var sc = findScene(curId); if(!sc) continue;
+    var outs = [];
+    var nx = nexts[curId];
+    if(nx && nx !== '@return' && nx !== start) outs.push(nx);
+    sc.blocks.forEach(function(b){ if(b.type === 'choice'){ (b.options || []).forEach(function(o){ if(o.target && o.target !== start) outs.push(o.target); }); } });
+    for(var i = 0; i < outs.length; i++){
+      var nid = outs[i];
+      if(seen[nid]) continue;
+      if(nid === targetId) return path.concat([nid]);
+      if(!findScene(nid)) continue;
+      seen[nid] = true;
+      q.push(path.concat([nid]));
+    }
+  }
+  return [targetId];
+}
+function computeStageState(sceneId, blockId){
+  var sc = findScene(sceneId);
+  if(!sc) return initialStageState();
+  var path = findPathTo(sceneId);
+  var state = initialStageState();
+  for(var pi = 0; pi < path.length; pi++){
+    var s = findScene(path[pi]);
+    if(!s) continue;
+    var isTarget = path[pi] === sceneId;
+    var limit = s.blocks.length;
+    if(isTarget && blockId){
+      var idx = s.blocks.findIndex(function(b){ return b.id === blockId; });
+      if(idx >= 0) limit = idx + 1;
+    }
+    state.dialogue = null;
+    state.choice = null;
+    state.chars = {}; // 与 krkr 构建一致：每幕开头 freeimage 清空立绘层，上一幕的立绘不带到下一幕
+    for(var i = 0; i < limit; i++){
+      var b = s.blocks[i];
+      if(b.type === 'bg') state.bg = {name:b.name, ms:b.ms};
+      else if(b.type === 'bgm') state.bgm = b.name;
+      else if(b.type === 'show') state.chars[b.name] = {pos:b.pos || 'center', expr:b.expr || '', dress:b.dress || ''};
+      else if(b.type === 'hide') delete state.chars[b.name];
+      else if(b.type === 'face'){ if(state.chars[b.name]){ if(b.expr) state.chars[b.name].expr = b.expr; if(b.dress) state.chars[b.name].dress = b.dress; } }
+      else if(b.type === 'move'){ if(state.chars[b.name]) state.chars[b.name].pos = b.pos || 'center'; }
+      else if(b.type === 'say'){ state.dialogue = {speaker:b.speaker || '', text:b.text || ''}; state.choice = null; }
+      else if(b.type === 'choice'){ if(isTarget){ state.choice = (b.options || []).map(function(o){ return {text:o.text || '选项', target:o.target || ''}; }); state.dialogue = null; } }
+    }
+  }
+  return state;
+}
+/* 给编辑态预览找一句最合适的台词：优先选中积木及之后的下一句，否则回退到之前最近的一句 */
+function previewDialogueFor(sc, blockId){
+  if(!sc || !sc.blocks) return null;
+  var idx = -1;
+  if(blockId) idx = sc.blocks.findIndex(function(b){ return b.id === blockId; });
+  var start = idx >= 0 ? idx : 0;
+  for(var i = start; i < sc.blocks.length; i++){
+    var b = sc.blocks[i];
+    if(b.type === 'say') return {speaker:b.speaker || '', text:b.text || ''};
+  }
+  for(var j = Math.min(start - 1, sc.blocks.length - 1); j >= 0; j--){
+    var c = sc.blocks[j];
+    if(c.type === 'say') return {speaker:c.speaker || '', text:c.text || ''};
+  }
+  return {speaker:'', text:'（这一幕还没有台词，点左边「台词」积木加一句吧）'};
+}
+/* ---------- preview interpreter ---------- */
+function startPreview(){
+  if(S.preview) return;
+  if(!S.project || !S.project.scenes.length){ toast('先加一点剧情内容吧','warn'); return; }
+  var hasContent = false;
+  S.project.scenes.forEach(function(sc){ if(sc.blocks.length) hasContent = true; });
+  if(!hasContent){ toast('剧本还是空的，先加几块积木吧','warn'); return; }
+  S.prevSelected = S.selectedBlockId;
+  S.selectedBlockId = null;
+  S.preview = {sceneId: S.project.start || S.project.scenes[0].id, pc:0, state:initialStageState(), waiting:'run', done:false, steps:0, choiceBlock:null, endMsg:''};
+  stopAudio();
+  document.body.classList.add('previewing');
+  renderAll();
+  stepPreview();
+}
+function stepPreview(){
+  var pv = S.preview;
+  if(!pv || pv.done) return;
+  pv.waiting = 'run';
+  var guard = 0;
+  while(!pv.done && guard++ < 2000){
+    var sc = findScene(pv.sceneId);
+    if(!sc){ endPreview('找不到场景，预览结束'); return; }
+    if(pv.pc >= sc.blocks.length){
+      var nx = computeNextsClient()[sc.id];
+       if(nx && nx !== '@return' && nx !== sc.id && findScene(nx) && pv.steps < 500){ pv.sceneId = nx; pv.pc = 0; pv.steps++; pv.state.chars = {}; continue; }
+      endPreview('选完啦 · 故事结束'); return;
+    }
+    var b = sc.blocks[pv.pc];
+    if(b.type === 'say'){
+      pv.state.dialogue = {speaker:b.speaker || '', text:b.text || '（空台词）'};
+      pv.state.choice = null;
+      pv.pc++;
+      pv.waiting = 'say';
+      if(b.voice) playAudio('voice', b.voice, {loop:false}); else stopAudio('voice');
+      renderStage(pv.state, {preview:true});
+      updateStageHeader();
+      return;
+    }
+    if(b.type === 'choice'){
+      pv.state.choice = (b.options && b.options.length ? b.options : [{text:'继续', target:''}]).map(function(o){ return {text:o.text || '选项', target:o.target || ''}; });
+      pv.state.dialogue = null;
+      pv.choiceBlock = b;
+      pv.pc++;
+      pv.waiting = 'choice';
+      stopAudio('voice');
+      renderStage(pv.state, {preview:true});
+      updateStageHeader();
+      return;
+    }
+    if(b.type === 'wait'){
+      pv.pc++;
+      pv.waiting = 'wait';
+      renderStage(pv.state, {preview:true});
+      updateStageHeader();
+      (function(ms){ setTimeout(function(){ if(S.preview === pv && pv.waiting === 'wait' && !pv.done){ stepPreview(); } }, Math.min(700, Math.max(180, ms))); })(Number(b.ms) || 300);
+      return;
+    }
+    applyPreviewBlock(pv.state, b);
+    pv.pc++;
+  }
+  if(guard >= 2000) endPreview('剧情太长啦，预览到此为止');
+}
+function applyPreviewBlock(st, b){
+  if(b.type === 'bg') st.bg = {name:b.name, ms:b.ms};
+  else if(b.type === 'bgm'){ st.bgm = b.name; playAudio('bgm', b.name, {loop:true}); }
+  else if(b.type === 'show') st.chars[b.name] = {pos:b.pos || 'center', expr:b.expr || '', dress:b.dress || ''};
+  else if(b.type === 'hide') delete st.chars[b.name];
+  else if(b.type === 'face'){ if(st.chars[b.name]){ if(b.expr) st.chars[b.name].expr = b.expr; if(b.dress) st.chars[b.name].dress = b.dress; } }
+  else if(b.type === 'move'){ if(st.chars[b.name]) st.chars[b.name].pos = b.pos || 'center'; }
+}
+function onStageClick(event){
+  if(!S.preview || S.preview.done) return;
+  if(S.preview.waiting === 'say'){
+    S.preview.waiting = 'run';
+    stepPreview();
+  }
+}
+function previewChoose(i, event){
+  if(event) event.stopPropagation();
+  var pv = S.preview;
+  if(!pv || pv.done || pv.waiting !== 'choice') return;
+  var opts = pv.choiceBlock && pv.choiceBlock.options ? pv.choiceBlock.options : [];
+  var o = opts[i];
+  var tgt = o && o.target ? o.target : '';
+  if(!tgt){
+    var nx = computeNextsClient()[pv.sceneId];
+    tgt = (nx && nx !== '@return') ? nx : '';
+  }
+  if(!tgt || !findScene(tgt)){ endPreview('选完啦 · 故事结束'); return; }
+   pv.sceneId = tgt; pv.pc = 0; pv.state.choice = null; pv.state.dialogue = null; pv.state.chars = {}; pv.waiting = 'run'; pv.steps++;
+  stepPreview();
+}
+function endPreview(msg){
+  if(!S.preview) return;
+  stopAudio();
+  S.preview.done = true;
+  S.preview.endMsg = msg || '故事演完啦';
+  renderStage(S.preview.state || initialStageState(), {preview:true, end:true, endMsg:S.preview.endMsg});
+  updateStageHeader();
+}
+function stopPreview(){
+  if(!S.preview) return;
+  stopAudio();
+  S.preview = null;
+  document.body.classList.remove('previewing');
+  S.selectedBlockId = S.prevSelected || null;
+  S.prevSelected = null;
+  if(S.selectedBlockId && !curBlock()) S.selectedBlockId = null;
+  renderAll();
+}
+function restartPreview(){
+  if(!S.preview) return;
+  stopAudio();
+  var pv = S.preview;
+  pv.sceneId = S.project.start || S.project.scenes[0].id;
+  pv.pc = 0; pv.state = initialStageState(); pv.waiting = 'run'; pv.done = false; pv.steps = 0; pv.choiceBlock = null; pv.endMsg = '';
+  stepPreview();
+}
+/* ---------- block mutations ---------- */
+function makeBlock(type){
+  var chars = S.assets.chars || ['由月'];
+  if(type === 'say') return {id:uid('b'), type:'say', speaker:'由月', text:'在这里写台词…', voice:''};
+  if(type === 'bg') return {id:uid('b'), type:'bg', name:'空_昼', ms:300};
+  if(type === 'bgm') return {id:uid('b'), type:'bgm', name:'bgm24'};
+  if(type === 'show') return {id:uid('b'), type:'show', name:chars[0] || '由月', pos:'center', expr:'', dress:''};
+  if(type === 'hide') return {id:uid('b'), type:'hide', name:chars[0] || '由月'};
+  if(type === 'face') return {id:uid('b'), type:'face', name:chars[0] || '由月', expr:'', dress:'', ms:200};
+  if(type === 'move') return {id:uid('b'), type:'move', name:chars[0] || '由月', pos:'left', ms:300};
+  if(type === 'wait') return {id:uid('b'), type:'wait', ms:500};
+  if(type === 'choice') return {id:uid('b'), type:'choice', options:[{id:uid('o'), text:'选项一', target:''},{id:uid('o'), text:'选项二', target:''}]};
+  return {id:uid('b'), type:'say', speaker:'', text:'在这里写旁白…', voice:''};
+}
+function addBlock(type, atIndex){
+  if(S.preview) stopPreview();
+  var sc = curScene(); if(!sc) return;
+  var realType = type === 'narr' ? 'say' : type;
+  if(realType === 'choice' && sc.blocks.some(function(b){ return b.type === 'choice'; })){ toast('这一幕已经有一个选择支了（一幕只能放一个）','warn'); return; }
+  var b = makeBlock(realType);
+  if(type === 'narr'){ b.speaker = ''; b.text = '在这里写旁白…'; }
+  if(realType === 'face' || realType === 'move'){
+    var staged = computeStageState(sc.id, null).chars || {};
+    var keys = Object.keys(staged);
+    if(keys.length) b.name = keys[keys.length - 1];
+  }
+  mutate(function(){
+    var arr = sc.blocks;
+    var idx = typeof atIndex === 'number' ? Math.max(0, Math.min(atIndex, arr.length)) : arr.length;
+    if(realType === 'choice') idx = arr.length;
+    else { var ci = arr.findIndex(function(x){ return x.type === 'choice'; }); if(ci >= 0 && idx > ci) idx = ci; }
+    arr.splice(idx, 0, b);
+  }, {render:false});
+  S.selectedBlockId = b.id;
+  renderAll();
+  var node = document.querySelector('[data-bid="' + b.id + '"]');
+  if(node) node.scrollIntoView({block:'nearest', behavior:'smooth'});
+  setTimeout(function(){ focusPropField(); }, 60);
+}
+function focusPropField(){
+  var b = curBlock(); if(!b) return;
+  var el = null;
+  if(b.type === 'say') el = $('pText');
+  else if(b.type === 'bg') el = null;
+  if(el && el.focus){ el.focus(); try { el.setSelectionRange(0, String(el.value).length); } catch(e){} }
+}
+function selectBlock(bid, event){
+  if(event) event.stopPropagation();
+  if(S.preview) stopPreview();
+  stopAudio();
+  S.selectedBlockId = bid;
+  renderAll();
+}
+function pickDefaultBlock(sceneId){
+  var sc = findScene(sceneId);
+  if(!sc || !sc.blocks.length) return null;
+  var b = sc.blocks.find(function(x){ return x.type === 'say'; });
+  if(!b) b = sc.blocks.find(function(x){ return x.type !== 'choice'; });
+  if(!b) b = sc.blocks[0];
+  return b ? b.id : null;
+}
+function selectScene(sid){
+  if(S.preview) stopPreview();
+  stopAudio();
+  S.sceneId = sid;
+  S.selectedBlockId = pickDefaultBlock(sid);
+  renderAll();
+}
+function showSceneProps(){
+  if(S.preview) stopPreview();
+  stopAudio();
+  S.selectedBlockId = null;
+  renderAll();
+}
+function moveBlock(bid, dir, event){
+  if(event) event.stopPropagation();
+  var sc = curScene(); if(!sc) return;
+  var idx = sc.blocks.findIndex(function(b){ return b.id === bid; });
+  if(idx < 0) return;
+  var b = sc.blocks[idx];
+  if(b.type === 'choice'){ toast('选择支会自动放在本幕最后 🎯'); return; }
+  var ni = idx + dir;
+  var ci = sc.blocks.findIndex(function(x){ return x.type === 'choice'; });
+  var maxIdx = ci >= 0 ? ci - 1 : sc.blocks.length - 1;
+  if(ni < 0 || ni > maxIdx) return;
+  mutate(function(){ var t = sc.blocks[idx]; sc.blocks[idx] = sc.blocks[ni]; sc.blocks[ni] = t; });
+}
+function deleteBlock(bid, event){
+  if(event) event.stopPropagation();
+  var sc = curScene(); if(!sc) return;
+  mutate(function(){
+    sc.blocks = sc.blocks.filter(function(b){ return b.id !== bid; });
+    if(S.selectedBlockId === bid) S.selectedBlockId = null;
+  });
+  toast('已删除这块积木（可以点撤销恢复）');
+}
+function duplicateBlock(bid, event){
+  if(event) event.stopPropagation();
+  var sc = curScene(); if(!sc) return;
+  var idx = sc.blocks.findIndex(function(b){ return b.id === bid; });
+  if(idx < 0) return;
+  var src = sc.blocks[idx];
+  if(src.type === 'choice'){ toast('选择支不能复制（一幕只能一个）','warn'); return; }
+  var copy = clone(src);
+  copy.id = uid('b');
+  if(copy.options) copy.options.forEach(function(o){ o.id = uid('o'); });
+  mutate(function(){ sc.blocks.splice(idx + 1, 0, copy); }, {render:false});
+  S.selectedBlockId = copy.id;
+  renderAll();
+  toast('已复制一块');
+}
+function updateField(key, val, rerender){
+  var b = curBlock(); if(!b) return;
+  if(key === 'ms') val = Math.max(0, parseInt(val || '0', 10) || 0);
+  b[key] = val;
+  if(rerender){ pushHistory(); renderAll(); return; }
+  refreshSelectedBlockSummary();
+  renderStageNow();
+  saveLocal();
+}
+function insertHighlight(col){
+  var b = curBlock(), ta = $('pText');
+  if(!b || b.type !== 'say' || !ta) return;
+  col = col || '粉';
+  var v = String(ta.value || ''), s0 = (ta.selectionStart == null) ? v.length : ta.selectionStart, s1 = (ta.selectionEnd == null) ? v.length : ta.selectionEnd;
+  var sel = v.slice(s0, s1), ins = '', caret = 0;
+  var wm = sel ? sel.match(/^\{([^{}:：]{1,12})[:：]([^{}]+)\}$/) : null;
+  if(wm && hlColor(wm[1]) && String(wm[2]).trim()){ ins = '{' + col + ':' + wm[2] + '}'; caret = s0 + ins.length; }
+  else if(sel){ ins = '{' + col + ':' + sel + '}'; caret = s0 + ins.length; }
+  else { ins = '{' + col + ':}'; caret = s0 + col.length + 2; }
+  var nv = v.slice(0, s0) + ins + v.slice(s1);
+  ta.value = nv;
+  updateField('text', nv);
+  pushHistory();
+  try{ ta.focus(); if(sel){ ta.setSelectionRange(s0, caret); } else { ta.setSelectionRange(caret, caret); } }catch(_e){}
+}
+function clearHighlight(){
+  var b = curBlock(), ta = $('pText');
+  if(!b || b.type !== 'say' || !ta) return;
+  var v = String(ta.value || ''), s0 = (ta.selectionStart == null) ? 0 : ta.selectionStart, s1 = (ta.selectionEnd == null) ? 0 : ta.selectionEnd;
+  var hasSel = (s1 > s0);
+  var nv = hasSel ? (v.slice(0, s0) + plainText(v.slice(s0, s1)) + v.slice(s1)) : plainText(v);
+  if(nv === v){ toast('当前没有可清除的高亮标记'); return; }
+  ta.value = nv;
+  updateField('text', nv);
+  pushHistory();
+  try{ ta.focus(); var p = Math.min(nv.length, hasSel ? s0 + plainText(v.slice(s0, s1)).length : s0); ta.setSelectionRange(p, p); }catch(_e){}
+  toast('已清除高亮标记');
+}
+function setShowPos(pos){
+  var b = curBlock(); if(!b || b.type !== 'show') return;
+  mutate(function(){ b.pos = pos; });
+}
+function setMovePos(pos){
+  var b = curBlock(); if(!b || b.type !== 'move') return;
+  mutate(function(){ b.pos = pos; });
+}
+function setWait(ms){
+  var b = curBlock(); if(!b || b.type !== 'wait') return;
+  mutate(function(){ b.ms = ms; });
+}
+function updateSceneName(val){
+  var sc = curScene(); if(!sc) return;
+  sc.name = val;
+  renderSceneTabs();
+  renderStageNow();
+  saveLocal();
+}
+function setSceneNext(val){
+  var sc = curScene(); if(!sc) return;
+  mutate(function(){ sc.next = val; });
+}
+/* choice option handlers */
+function updateOption(i, key, val){
+  var b = curBlock(); if(!b || b.type !== 'choice') return;
+  if(!b.options[i]) return;
+  b.options[i][key] = val;
+  renderFlowBar();
+  refreshSelectedBlockSummary();
+  renderStageNow();
+  saveLocal();
+}
+function setOptionTarget(i, val){
+  var b = curBlock(); if(!b || b.type !== 'choice') return;
+  if(!b.options[i]) return;
+  if(val === '__new__'){
+    mutate(function(){
+      var sc = curScene();
+      var scs = S.project.scenes;
+      var existingTargets = {};
+      b.options.forEach(function(o){ if(o.target) existingTargets[o.target] = true; });
+      var insertAt = scs.indexOf(sc) + 1;
+      while(insertAt < scs.length && existingTargets[scs[insertAt].id]) insertAt++;
+      var n = 1;
+      var names = {}; scs.forEach(function(x){ names[x.name] = true; });
+      while(names['分支 ' + n]) n++;
+      var ns = {id:uid('s'), name:'分支 ' + n, blocks:[], next:''};
+      scs.splice(insertAt, 0, ns);
+      b.options[i].target = ns.id;
+    });
+    toast('已新建「分支场景」，点上面的场景标签可以切过去写剧情','ok');
+    return;
+  }
+  mutate(function(){ b.options[i].target = val; });
+}
+function addOption(){
+  var b = curBlock(); if(!b || b.type !== 'choice') return;
+  mutate(function(){
+    if(!b.options) b.options = [];
+    var n = b.options.length + 1;
+    b.options.push({id:uid('o'), text:'选项' + (n === 2 ? '二' : n === 3 ? '三' : n), target:''});
+  });
+}
+function removeOption(i){
+  var b = curBlock(); if(!b || b.type !== 'choice') return;
+  if((b.options || []).length <= 1){ toast('至少要留一个选项','warn'); return; }
+  mutate(function(){ b.options.splice(i, 1); });
+}
+/* scene mutations */
+function addScene(){
+  if(S.preview) stopPreview();
+  var n = S.project.scenes.length + 1;
+  var names = {}; S.project.scenes.forEach(function(x){ names[x.name] = true; });
+  while(names['第 ' + n + ' 幕']) n++;
+  var sc = {id:uid('s'), name:'第 ' + n + ' 幕', blocks:[], next:''};
+  mutate(function(){ S.project.scenes.push(sc); }, {render:false});
+  S.sceneId = sc.id; S.selectedBlockId = null;
+  renderAll();
+  toast('已新建「' + sc.name + '」');
+}
+function renameScene(val){
+  var sc = curScene(); if(!sc) return;
+  val = String(val || '').trim() || sc.name;
+  mutate(function(){ sc.name = val; });
+}
+function setStartScene(){
+  var sc = curScene(); if(!sc) return;
+  mutate(function(){ S.project.start = sc.id; });
+  toast('开场已经改成「' + sc.name + '」','ok');
+}
+function duplicateScene(){
+  if(S.preview) stopPreview();
+  var sc = curScene(); if(!sc) return;
+  var copy = clone(sc);
+  copy.id = uid('s');
+  var names = {}; S.project.scenes.forEach(function(x){ names[x.name] = true; });
+  var base = (sc.name || '场景') + ' 副本', nm = base, k = 2;
+  while(names[nm]){ nm = base + ' ' + (k++); }
+  copy.name = nm;
+  copy.next = (sc.next && sc.next !== sc.id) ? sc.next : '';
+  (copy.blocks || []).forEach(function(b){
+    b.id = uid('b');
+    if(b.type === 'choice'){ (b.options || []).forEach(function(o){ o.id = uid('o'); if(o.target === sc.id) o.target = copy.id; }); }
+  });
+  mutate(function(){
+    var idx = S.project.scenes.findIndex(function(x){ return x.id === sc.id; });
+    S.project.scenes.splice(idx + 1, 0, copy);
+    S.sceneId = copy.id;
+    S.selectedBlockId = pickDefaultBlock(copy.id);
+  });
+  toast('已复制为「' + nm + '」');
+}
+function deleteScene(){
+  var sc = curScene(); if(!sc) return;
+  if(S.project.scenes.length <= 1){ toast('至少要留一幕哦','warn'); return; }
+  if(!confirm('要删除这一幕「' + sc.name + '」吗？里面的积木也会一起删掉。')) return;
+  mutate(function(){
+    S.project.scenes = S.project.scenes.filter(function(x){ return x.id !== sc.id; });
+    // reset links pointing at deleted scene
+    S.project.scenes.forEach(function(x){
+      if(x.next === sc.id) x.next = '';
+      x.blocks.forEach(function(b){
+        if(b.type === 'choice'){ (b.options || []).forEach(function(o){ if(o.target === sc.id) o.target = ''; }); }
+      });
+    });
+    if(S.project.start === sc.id) S.project.start = S.project.scenes[0].id;
+    S.sceneId = S.project.scenes[0].id;
+    S.selectedBlockId = null;
+  });
+  toast('已删除这一幕');
+}
+/* ---------- drag & drop ---------- */
+function onPaletteDragStart(event, type){
+  S.drag = {kind:'new', type:type};
+  try { event.dataTransfer.setData('text/plain', type); event.dataTransfer.effectAllowed = 'copy'; } catch(e){}
+}
+function onBlockDragStart(event, bid){
+  var sc = curScene(); if(!sc) return;
+  S.drag = {kind:'move', sceneId:sc.id, blockId:bid};
+  try { event.dataTransfer.setData('text/plain', bid); event.dataTransfer.effectAllowed = 'move'; } catch(e){}
+  setTimeout(function(){ var n = document.querySelector('[data-bid="' + bid + '"]'); if(n) n.classList.add('dragging'); }, 0);
+}
+function clearDropMarks(){ document.querySelectorAll('.block.drop-before,.block.drop-after').forEach(function(n){ n.classList.remove('drop-before','drop-after'); }); }
+function onBlockDragOver(event){
+  if(!S.drag) return;
+  event.preventDefault();
+  try { event.dataTransfer.dropEffect = S.drag.kind === 'move' ? 'move' : 'copy'; } catch(e){}
+  var el = event.currentTarget;
+  var r = el.getBoundingClientRect();
+  var after = (event.clientY - r.top) > r.height / 2;
+  clearDropMarks();
+  el.classList.add(after ? 'drop-after' : 'drop-before');
+}
+function onBlockDragLeave(event){ event.currentTarget.classList.remove('drop-before','drop-after'); }
+function onBlocksDragOver(event){
+  if(!S.drag) return;
+  event.preventDefault();
+  try { event.dataTransfer.dropEffect = S.drag.kind === 'move' ? 'move' : 'copy'; } catch(e){}
+}
+function onBlocksDrop(event){
+  if(event.target && event.target.id === 'blocksWrap'){ event.preventDefault(); dropAt(null, 'end'); }
+}
+function onBlockDrop(event, targetId){
+  event.preventDefault(); event.stopPropagation();
+  var el = event.currentTarget;
+  var side = el.classList.contains('drop-after') ? 'after' : 'before';
+  dropAt(targetId, side);
+}
+function cleanDrag(){
+  S.drag = null;
+  clearDropMarks();
+  document.querySelectorAll('.block.dragging').forEach(function(n){ n.classList.remove('dragging'); });
+}
+function onDragEnd(){ cleanDrag(); }
+function dropAt(targetId, side){
+  if(!S.drag) return;
+  var drag = S.drag;
+  var sc = curScene();
+  if(!sc){ cleanDrag(); return; }
+  if(drag.sceneId && drag.sceneId !== sc.id){ cleanDrag(); return; }
+  if(drag.kind === 'new'){
+    if(drag.type === 'choice' && sc.blocks.some(function(b){ return b.type === 'choice'; })){ toast('这一幕已经有一个选择支了','warn'); cleanDrag(); return; }
+    var realType = drag.type === 'narr' ? 'say' : drag.type;
+    var b = makeBlock(realType);
+    if(drag.type === 'narr'){ b.speaker = ''; b.text = '在这里写旁白…'; }
+    mutate(function(){
+      var arr = sc.blocks;
+      var idx = arr.length;
+      if(targetId){ var ti = arr.findIndex(function(x){ return x.id === targetId; }); if(ti >= 0) idx = side === 'after' ? ti + 1 : ti; }
+      if(realType === 'choice') idx = arr.length;
+      else { var ci = arr.findIndex(function(x){ return x.type === 'choice'; }); if(ci >= 0 && idx > ci) idx = ci; }
+      arr.splice(idx, 0, b);
+    }, {render:false});
+    S.selectedBlockId = b.id;
+    renderAll();
+    toast('已添加一块积木');
+  } else if(drag.kind === 'move'){
+    mutate(function(){
+      var arr = sc.blocks;
+      var from = arr.findIndex(function(x){ return x.id === drag.blockId; });
+      if(from < 0) return;
+      var item = arr.splice(from, 1)[0];
+      if(!item) return;
+      var idx = arr.length;
+      if(targetId){ var ti = arr.findIndex(function(x){ return x.id === targetId; }); if(ti >= 0) idx = side === 'after' ? ti + 1 : ti; }
+      if(item.type === 'choice') idx = arr.length;
+      else { var ci = arr.findIndex(function(x){ return x.type === 'choice'; }); if(ci >= 0 && idx > ci) idx = ci; }
+      arr.splice(idx, 0, item);
+      var others = arr.filter(function(x){ return x.type !== 'choice'; });
+      var cs = arr.filter(function(x){ return x.type === 'choice'; });
+      sc.blocks = others.concat(cs);
+    }, {render:false});
+  }
+  cleanDrag();
+  renderAll();
+}
+/* ---------- modal helpers ---------- */
+function showModal(html, cls, kind){
+  $('modalRoot').innerHTML = '<div class="modal-overlay" onclick="if(event.target===this) closeModal()"><div class="modal-card ' + (cls || '') + '">' + html + '</div></div>';
+  S.modal = true;
+  S.modalKind = kind || '';
+}
+function closeModal(){ $('modalRoot').innerHTML = ''; S.modal = false; S.modalKind = ''; }
+/* ---------- validation ---------- */
+function refreshValidation(cb){
+  clearTimeout(S.validateTimer);
+  var seq = (S._valSeq = (S._valSeq || 0) + 1);
+  post('/api/studio/validate', {project:S.project}).then(function(v){
+    if(seq !== S._valSeq) return;
+    S.validation = v;
+    renderValBadge();
+    if(cb) cb(v);
+  }).catch(function(e){ if(cb) cb(null, e); });
+}
+function scheduleValidate(){
+  if($('valBadge')) $('valBadge').textContent = '…';
+  clearTimeout(S.validateTimer);
+  S.validateTimer = setTimeout(function(){ refreshValidation(); }, 500);
+}
+function renderValBadge(){
+  var el = $('valBadge'); if(!el) return;
+  var v = S.validation;
+  if(!v){ el.textContent = ''; return; }
+  if(v.errors) el.innerHTML = ' <span style="color:#c0392b;font-weight:800;">' + v.errors + '</span>';
+  else if(v.warnings) el.innerHTML = ' <span style="color:#b9770e;font-weight:800;">' + v.warnings + '</span>';
+  else el.innerHTML = ' <span style="color:#1e8449;font-weight:800;">✓</span>';
+}
+/* ---------- 批量导入台词 ---------- */
+function ysKnownSpeakers(){
+  var a = (S.assets.chars || []).slice();
+  if(a.indexOf('李空') < 0){ var j = a.indexOf('由月'); a.splice(j >= 0 ? j + 1 : 0, 0, '李空'); }
+  return a;
+}
+function parseImportLines(raw, defSp){
+  var known = ysKnownSpeakers(); defSp = String(defSp || '').trim(); if(defSp && known.indexOf(defSp) < 0) known.push(defSp);
+  var out = [];
+  String(raw || '').split(/\r?\n/).forEach(function(line, i){
+    var s = line.trim(); if(!s || s.charAt(0) === '#') return;
+    var sp = null, tx = s, m;
+    m = s.match(/^【([^】]{1,16})】\s*(.*)$/);
+    if(m){ sp = m[1].trim(); tx = m[2]; }
+    else {
+      m = s.match(/^([^：:]{1,12})[：:]\s*(.+)$/);
+      if(m){ var pre = m[1].trim(); if(pre === '旁白' || pre === '独白' || pre === '心声'){ sp = ''; tx = m[2]; } else if(known.indexOf(pre) >= 0){ sp = pre; tx = m[2]; } }
+    }
+    if(sp === null) sp = defSp;
+    tx = String(tx).replace(/\s+$/, ''); if(!tx && !sp) return;
+    out.push({speaker: sp || '', text: tx || '　', src: i + 1});
+  });
+  return out;
+}
+function updateImportPreview(){
+  var ta = $('importText'), box = $('importPreview'), go = $('btnImportGo'), stat = $('importStat');
+  if(!ta || !box) return;
+  var defSp = ($('importSpeaker') || {}).value || '';
+  var lines = [];
+  try { lines = parseImportLines(ta.value, defSp); } catch(e){ box.textContent = '解析失败：' + e.message; return; }
+  window.__impLines = lines;
+  if(go){ go.textContent = '导入 ' + lines.length + ' 句'; go.disabled = !lines.length; go.style.opacity = lines.length ? '' : '0.55'; }
+  if(stat){ var sc = curScene(); var sp = defSp.trim(); stat.textContent = lines.length ? ('将向「' + (sc ? (sc.name || '本幕') : '本幕') + '」导入 ' + lines.length + ' 句' + (sp ? (' · 默认说话人：' + sp) : '')) : ''; }
+  if(!lines.length){ box.innerHTML = '<div class="imp-empty">还没有内容——把剧本粘贴到上面的框里，这里会实时预览每一句的说话人和台词。</div>'; return; }
+  var h = '';
+  lines.slice(0, 200).forEach(function(l){ h += '<div class="imp-row"><b>' + esc(l.speaker || '旁白') + '</b><span>' + esc(l.text) + '</span></div>'; });
+  if(lines.length > 200) h += '<div class="imp-row"><b>…</b><span>还有 ' + (lines.length - 200) + ' 句未在预览中显示</span></div>';
+  box.innerHTML = h;
+}
+function openImportModal(){
+  if(!S.project) return;
+  if(S.preview) stopPreview();
+  stopAudio();
+  var chars = ysKnownSpeakers();
+  var dl = '<datalist id="impCharList">' + chars.map(function(c){ return '<option value="' + esc(c) + '"></option>'; }).join('') + '</datalist>';
+  var html = '<div class="modal-head"><div><div class="modal-title">📋 批量导入台词</div><div class="modal-sub">每行一句台词。支持 <b>【说话人】台词</b> 或 <b>说话人：台词</b>（只把角色名 / 默认说话人识别为说话人，台词里的冒号不受影响）；没有标注的行按「默认说话人」处理（留空 = 旁白）。空行和 # 开头的行会被忽略。</div></div><button class="modal-close" onclick="closeModal()">✕</button></div>'
+    + dl
+    + '<label class="field"><span>粘贴剧本 <span class="f-hint">每行一句，直接 Ctrl+V 粘贴</span></span><textarea id="importText" class="imp-text" rows="7" placeholder="【由月】今天天气不错，要不要一起出去走走？&#10;【李空】好啊，正好我也想去买点东西。&#10;两人并肩走在放学的路上。&#10;由月：你好呀。" oninput="updateImportPreview()"></textarea></label>'
+    + '<div class="imp-grid"><label class="field"><span>默认说话人 <span class="f-hint">留空 = 旁白</span></span><input id="importSpeaker" list="impCharList" placeholder="如：由月 / 李空" oninput="updateImportPreview()"></label><label class="field"><span>插入位置</span><select id="importWhere" onchange="updateImportPreview()"><option value="after">选中积木之后（未选中则本幕末尾）</option><option value="end">本幕末尾（选择支之前）</option></select></label></div>'
+    + '<div id="importPreview" class="imp-prev"></div>'
+    + '<div class="modal-actions"><span class="imp-stat" id="importStat"></span><button class="btn ghost" onclick="closeModal()">取消</button><button class="btn primary" id="btnImportGo" onclick="doImportLines()">导入</button></div>';
+  showModal(html, '', 'import');
+  updateImportPreview();
+  setTimeout(function(){ var t = $('importText'); if(t) t.focus(); }, 40);
+}
+function doImportLines(){
+  var lines = window.__impLines || [];
+  if(!lines.length){ toast('还没有可导入的台词', 'warn'); return; }
+  var sc = curScene(); if(!sc){ toast('先选一幕再导入', 'warn'); return; }
+  if(S.preview) stopPreview();
+  var where = ($('importWhere') || {}).value || 'after';
+  var made = lines.map(function(l){ return {id: uid('b'), type: 'say', speaker: l.speaker || '', text: l.text, voice: ''}; });
+  var selId = S.selectedBlockId;
+  mutate(function(){
+    var arr = sc.blocks;
+    var ci = arr.findIndex(function(x){ return x.type === 'choice'; });
+    var at = arr.length;
+    if(where === 'after' && selId){ var si = arr.findIndex(function(x){ return x.id === selId; }); if(si >= 0) at = si + 1; }
+    if(ci >= 0 && at > ci) at = ci;
+    Array.prototype.splice.apply(arr, [at, 0].concat(made));
+  }, {render: false});
+  S.selectedBlockId = made[0].id;
+  closeModal();
+  renderAll();
+  toast('已导入 ' + made.length + ' 句台词');
+  var node = document.querySelector('[data-bid="' + made[0].id + '"]'); if(node && node.scrollIntoView) node.scrollIntoView({block: 'nearest'});
+}
+function openValidateModal(){
+  if(S.preview) stopPreview();
+  showModal('<div class="modal-head"><div><div class="modal-title">🩺 正在检查剧本…</div><div class="modal-sub">看看有没有走不通、写漏的地方。</div></div><button class="modal-close" onclick="closeModal()">✕</button></div>', 'narrow', 'validate');
+  refreshValidation(function(v, e){
+    if(S.modalKind !== 'validate') return;
+    if(!v){ showModal('<div class="modal-head"><div><div class="modal-title">🩺 检查失败</div></div><button class="modal-close" onclick="closeModal()">✕</button></div><div class="deploy-error">' + esc(e && e.message || '服务器没有响应') + '</div>', 'narrow', 'validate'); return; }
+    renderValidateModal(v);
+  });
+}
+function renderValidateModal(v){
+  var html = '<div class="modal-head"><div><div class="modal-title">🩺 剧本检查</div><div class="modal-sub">共 ' + v.stats.scenes + ' 幕 · ' + v.stats.blocks + ' 块积木 · ' + v.stats.says + ' 句台词</div></div><button class="modal-close" onclick="closeModal()">✕</button></div>';
+  if(!v.issues.length){
+    html += '<div class="deploy-success">✅ 全部通过！没有发现错误或警告，可以放心预览和部署。</div>';
+  } else {
+    html += '<div class="row" style="gap:8px;margin-bottom:8px;"><span style="font-weight:800;color:#c0392b;">✗ 错误 ' + v.errors + '</span><span style="font-weight:800;color:#b9770e;">⚠ 警告 ' + v.warnings + '</span>' + (v.errors ? '<span style="color:#7b81a6;font-size:12px;">（错误需要先修好才能部署）</span>' : '') + '</div>';
+    html += '<div class="val-list" style="max-height:46vh;overflow:auto;display:flex;flex-direction:column;gap:6px;">';
+    v.issues.forEach(function(it, i){
+      var color = it.level === 'error' ? '#c0392b' : '#b9770e';
+      var icon = it.level === 'error' ? '✗' : '⚠';
+      html += '<div style="display:flex;gap:8px;align-items:flex-start;padding:8px 10px;border:1px solid rgba(90,96,137,.18);border-radius:10px;background:rgba(255,255,255,.6);">' +
+        '<span style="color:' + color + ';font-weight:800;">' + icon + '</span>' +
+        '<div style="flex:1;"><div style="font-size:13px;color:#2b2f55;">' + esc(it.message) + '</div>' + (it.sceneName ? '<div style="font-size:11px;color:#7b81a6;">场景：' + esc(it.sceneName) + '</div>' : '') + '</div>' +
+        (it.sceneId ? '<button class="btn small ghost" onclick="jumpToIssue(\'' + jsq(it.sceneId) + '\',\'' + jsq(it.blockId || '') + '\')">去看看</button>' : '') + '</div>';
+    });
+    html += '</div>';
+  }
+  html += '<div class="modal-actions"><button class="btn ghost" onclick="closeModal()">关闭</button><button class="btn primary" onclick="openValidateModal()">🔄 重新检查</button></div>';
+  showModal(html, 'narrow', 'validate');
+}
+function jumpToIssue(sceneId, blockId){
+  if(sceneId && findScene(sceneId)) S.sceneId = sceneId;
+  S.selectedBlockId = blockId || null;
+  closeModal();
+  renderAll();
+  setTimeout(function(){ var n = document.querySelector('.block.selected'); if(n && n.scrollIntoView) n.scrollIntoView({block:'center'}); }, 60);
+}
+/* ---------- welcome ---------- */
+function openWelcome(){
+  var html = '<div class="welcome-hero"><div class="w-logo">🎬</div><div><div class="modal-title">欢迎来到 YSC 创作工坊</div><div class="modal-sub">不用写代码，像搭积木一样做自己的视觉小说二创</div></div></div>' +
+    '<div class="welcome-steps">' +
+      '<div class="w-step"><div class="ws-num">1</div><div class="ws-icon">🧱</div><div class="ws-title">点 / 拖积木</div><div class="ws-text">左边是彩色积木盒。点一下或拖进中间，就能加台词、立绘、背景、音乐和选择支。</div></div>' +
+      '<div class="w-step"><div class="ws-num">2</div><div class="ws-icon">✏️</div><div class="ws-title">改内容</div><div class="ws-text">选中一块积木，在右边改字、换人物、选背景；上面舞台会立刻跟着变。</div></div>' +
+      '<div class="w-step"><div class="ws-num">3</div><div class="ws-icon">🚀</div><div class="ws-title">预览 &amp; 部署</div><div class="ws-text">点「预览试玩」在网页里先演一遍；满意后点「部署到游戏」，进游戏就能玩到！</div></div>' +
+    '</div>' +
+    '<div class="welcome-actions"><button class="btn big primary" onclick="welcomeDemo()">✨ 先看示例（推荐）</button><button class="btn big ghost" onclick="welcomeBlank()">空白开始</button></div>' +
+    '<div class="welcome-foot">部署会改写游戏里的一份剧情文件（会自动备份原文件），随时可以点「♻ 还原游戏」恢复原样，放心玩！<br>也可以直接点顶部「✨ 载入示例」体验完整流程。</div>';
+  showModal(html, 'narrow');
+}
+function welcomeDemo(){ closeModal(); loadDemo(true); }
+function welcomeBlank(){ closeModal(); }
+function loadDemo(skipConfirm){
+  if(!S.demo){ toast('示例还没有加载好，请稍等','warn'); return; }
+  if(!skipConfirm && curScene() && S.project.scenes.some(function(x){ return x.blocks.length; })){
+    if(!confirm('载入示例会替换当前作品（建议先保存），继续吗？')) return;
+  }
+  if(S.preview) stopPreview();
+  S.project = clone(S.demo);
+  S.project.target = S.project.target || S.defaultTarget;
+  if(S.targets && S.targets.length && S.targets.indexOf(S.project.target) < 0) S.project.target = S.targets[0];
+  S.sceneId = S.project.start;
+  S.selectedBlockId = pickDefaultBlock(S.sceneId);
+  resetHistory();
+  saveLocal();
+  renderAll();
+  toast('已载入示例！点「▶ 预览试玩」看效果，或直接改积木','ok');
+}
+/* ---------- save / open ---------- */
+async function refreshSaved(){
+  try { var d = await api('/api/studio/list'); S.saved = d.projects || []; } catch(e){}
+  return S.saved;
+}
+function openSaveModal(mode){
+  if(S.preview) stopPreview();
+  showModal('<div style="padding:24px;text-align:center;color:#7b81a6;">读取项目库…</div>', 'narrow', mode === 'save' ? 'save' : 'open');
+  renderSaveModal(mode, S.saved);
+  refreshSaved().then(function(list){
+    if(S.modal && (S.modalKind === 'save' || S.modalKind === 'open') && S.modalMode === mode){
+      var key = JSON.stringify(list || []);
+      if(key !== S._saveListKey) renderSaveModal(mode, list);
+    }
+  });
+}
+function renderSaveModal(mode, list){
+  if(!S.modal) return;
+  S.modalKind = mode === 'save' ? 'save' : 'open';
+  S.modalMode = mode;
+  S._saveListKey = JSON.stringify(list || []);
+  var html = '';
+  if(mode === 'save'){
+    html += '<div class="modal-head"><div><div class="modal-title">💾 保存作品</div><div class="modal-sub">保存到本机项目库（out/studio），之后可以随时打开继续改。</div></div><button class="modal-close" onclick="closeModal()">✕</button></div>';
+    html += '<label class="field"><span>作品名</span><input id="saveName" value="' + esc(S.project.name || '') + '" placeholder="例如：我的二创故事"></label>';
+    html += '<div class="modal-actions" style="justify-content:flex-start;margin-top:10px;"><button class="btn primary" onclick="doSaveProject()">💾 保存</button><button class="btn ghost" onclick="closeModal()">取消</button></div>';
+  } else {
+    html += '<div class="modal-head"><div><div class="modal-title">📂 打开作品</div><div class="modal-sub">从本机项目库中选一个继续编辑。</div></div><button class="modal-close" onclick="closeModal()">✕</button></div>';
+  }
+  html += '<div style="font-size:12px;font-weight:800;color:#5a6089;margin-top:14px;">项目库</div>';
+  if(!list || !list.length){
+    html += '<div class="saved-empty">还没有保存过作品。先点「保存」存一个吧！</div>';
+  } else {
+    html += '<div class="saved-list">' + list.map(function(it){
+      return '<div class="saved-item"><div class="si-main"><div class="si-name">' + esc(it.name) + '</div><div class="si-meta">' + it.scenes + ' 幕 · 更新于 ' + esc(it.updated) + '</div></div><button class="btn small primary" onclick="doLoadProject(\'' + jsq(it.file) + '\')">打开</button><button class="btn small ghost" onclick="doDeleteProject(\'' + jsq(it.file) + '\',\'' + jsq(it.name) + '\')">删除</button></div>';
+    }).join('') + '</div>';
+  }
+  html += '<div class="row" style="margin-top:12px;flex-wrap:wrap;gap:8px;"><button class="btn small ghost" onclick="exportProject()">⬇ 导出项目文件</button><button class="btn small ghost" onclick="$("importFile").click()">⬆ 导入项目文件</button><input type="file" id="importFile" accept=".json,.ysproj.json" style="display:none" onchange="onImportFile(this)"></div>';
+  showModal(html, 'narrow', mode === 'save' ? 'save' : 'open');
+}
+function jsq(s){ return esc(String(s === null || s === undefined ? '' : s).replace(/\\/g, '\\\\').replace(/'/g, "\\'")); }
+function exportProject(){
+  try {
+    var blob = new Blob([JSON.stringify(S.project, null, 1)], {type:'application/json'});
+    var a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = (S.project.name || '我的二创故事') + '.ysproj.json';
+    document.body.appendChild(a); a.click();
+    setTimeout(function(){ URL.revokeObjectURL(a.href); if(a.parentNode) a.parentNode.removeChild(a); }, 500);
+    toast('已导出项目文件','ok');
+  } catch(e){ toast('导出失败：' + e.message, 'err'); }
+}
+function onImportFile(input){
+  var f = input && input.files && input.files[0];
+  if(!f) return;
+  var rd = new FileReader();
+  rd.onload = function(){
+    try {
+      var obj = JSON.parse(String(rd.result || ''));
+      if(!obj || !Array.isArray(obj.scenes) || !obj.scenes.length) throw new Error('这不是有效的 YSC 项目文件（缺少 scenes）');
+      if(S.preview) stopPreview();
+      S.project = obj;
+      S.sceneId = null; S.selectedBlockId = null;
+      normalizeClient();
+      S.sceneId = S.project.start;
+      S.selectedBlockId = pickDefaultBlock(S.sceneId);
+      resetHistory(); saveLocal(); closeModal(); renderAll();
+      toast('已导入项目：' + S.project.name + '（记得保存到项目库）','ok');
+    } catch(e){ toast('导入失败：' + e.message, 'err'); }
+  };
+  rd.readAsText(f, 'utf-8');
+  input.value = '';
+}
+async function doDeleteProject(fname, nm){
+  if(!confirm('要删除作品「' + nm + '」吗？\n（会移到 out/studio/_trash 回收文件夹，不会真的丢失）')) return;
+  try {
+    var d = await post('/api/studio/delete', {name:fname});
+    S.saved = d.projects || [];
+    renderSaveModal(S.modalMode || 'open', S.saved);
+    toast('已删除：' + nm,'ok');
+  } catch(e){ toast('删除失败：' + e.message, 'err'); }
+}
+async function doSaveProject(){
+  var nm = ($('saveName') && $('saveName').value || '').trim();
+  if(!nm){ toast('先给作品起个名字吧','warn'); return; }
+  S.project.name = nm;
+  renderHeader();
+  try {
+    var d = await post('/api/studio/save', {project:S.project});
+    S.saved = d.projects || S.saved;
+    S.project.name = d.name || nm;
+    pushHistory();
+    closeModal();
+    toast('已保存到项目库：' + S.project.name,'ok');
+    renderAll();
+  } catch(e){ toast('保存失败：' + e.message, 'err'); }
+}
+async function doLoadProject(fname){
+  try {
+    var d = await api('/api/studio/load', {name:fname});
+    if(S.preview) stopPreview();
+    S.project = d.project;
+    normalizeClient();
+    S.sceneId = S.project.start;
+    S.selectedBlockId = pickDefaultBlock(S.sceneId);
+    resetHistory();
+    saveLocal();
+    closeModal();
+    renderAll();
+    toast('已打开：' + S.project.name,'ok');
+  } catch(e){ toast('打开失败：' + e.message, 'err'); }
+}
+function onProjectName(val){ if(S.project){ S.project.name = val; saveLocal(); } }
+/* ---------- settings ---------- */
+function openSettings(){
+  if(S.preview) stopPreview();
+  var tOpts = (S.targets && S.targets.length ? S.targets : [S.defaultTarget]).map(function(t){ return '<option value="' + esc(t) + '"' + (S.project.target === t ? ' selected' : '') + '>' + esc(t) + '</option>'; }).join('');
+  var html = '<div class="modal-head"><div><div class="modal-title">⚙️ 作品设置</div><div class="modal-sub">一般不用改，默认设置已经配好了。</div></div><button class="modal-close" onclick="closeModal()">✕</button></div>' +
+    '<label class="field"><span>部署到游戏里的哪个文件</span><select id="setTarget">' + tOpts + '</select></label>' +
+    '<div class="hint-box" style="margin-top:10px;">部署会改写官方中文版游戏 <b>unencrypted</b> 目录下的这个文件；第一次部署会自动备份原文件，点「♻ 还原游戏」可一键恢复原样。<br>编译基座：' + esc(S.project.baseScn || 'out/t01_cn.scn') + '<br>插入入口：' + esc(S.project.attach || '*dummy1') + '<br>默认回到：' + esc(S.project.returnLabel || '*chapter1-1') + '</div>' +
+    '<div class="row" style="margin-top:12px;"><button class="btn small ghost" onclick="window.open(\'/classic\', \'_blank\')">打开旧版编辑器（高级功能）</button><button class="btn small ghost" onclick="resetToBlank()">清空重来（新建空白作品）</button></div>' +
+    '<div class="modal-actions"><button class="btn primary" onclick="saveSettings()">保存设置</button><button class="btn ghost" onclick="closeModal()">取消</button></div>';
+  showModal(html, 'narrow');
+}
+function saveSettings(){
+  var t = $('setTarget') ? $('setTarget').value : S.project.target;
+  mutate(function(){ S.project.target = t; });
+  closeModal();
+  toast('设置已保存','ok');
+}
+function resetToBlank(){
+  if(!confirm('清空当前作品，新建一个空白作品？（已保存到项目库的不会丢失）')) return;
+  if(S.preview) stopPreview();
+  S.project = blankProject();
+  S.sceneId = S.project.start; S.selectedBlockId = null;
+  resetHistory(); saveLocal(); renderAll();
+  closeModal();
+  toast('已新建空白作品');
+}
+/* ---------- deploy / restore ---------- */
+function totalStats(){
+  var says = 0, blocks = 0;
+  S.project.scenes.forEach(function(sc){ sc.blocks.forEach(function(b){ blocks++; if(b.type === 'say') says++; }); });
+  return {says:says, blocks:blocks, scenes:S.project.scenes.length};
+}
+function openDeployModal(){
+  if(S.preview) stopPreview();
+  var st = totalStats();
+  if(st.blocks === 0){ toast('先加一点剧情内容吧，比如一句台词','warn'); return; }
+  refreshValidation(function(v, e){
+    if(v){ S.validation = v; renderValBadge(); }
+    if(!v){ toast('检查剧本失败：' + (e && e.message || '服务器没有响应'), 'err'); return; }
+    if(v.errors){ openValidateModal(); return; }
+    showDeployModal(st, v);
+  });
+}
+function showDeployModal(st, v){
+  var target = S.project.target || S.defaultTarget;
+  var warnNote = (v && v.warnings) ? '<br><span style="color:#b9770e;font-weight:800;">⚠ 检查发现 ' + v.warnings + ' 条提醒，不影响部署（可点顶部「🩺 检查」查看）</span>' : '';
+  var html = '<div class="modal-head"><div><div class="modal-title">🚀 部署到游戏</div><div class="modal-sub">把你的作品装进《天使☆騒々 RE-BOOT!》官方中文版。</div></div><button class="modal-close" onclick="closeModal()">✕</button></div>' +
+    '<div class="deploy-summary">即将部署：<b>' + esc(S.project.name) + '</b><br>共 <b>' + st.scenes + '</b> 幕 · <b>' + st.blocks + '</b> 块积木 · <b>' + st.says + '</b> 句台词<br>写入游戏文件：<span class="deploy-target">' + esc(target) + '</span></div>' +
+    warnNote +
+    '<div class="hint-box">🔒 原版文件会自动备份。部署期间请先关闭游戏；玩完回到这里点「♻ 还原游戏」就能恢复原版。第一次玩建议先点「▶ 预览试玩」检查一遍。</div>' +
+    '<div class="modal-actions"><button class="btn ghost" onclick="closeModal()">再想想</button><button class="btn deploy" id="deployConfirmBtn" onclick="doDeploy()">🚀 开始部署</button></div>';
+  showModal(html, 'narrow', 'deploy');
+}
+async function doDeploy(){
+  var btn = $('deployConfirmBtn');
+  if(btn){ btn.disabled = true; btn.innerHTML = '<span class="busy-spinner"></span>正在编译并部署…'; }
+  try {
+    var d = await post('/api/studio/deploy', {project:S.project});
+    if(d.ok){
+      S.deployed = [{name:d.target || S.project.target, modified:true}];
+      renderDeployedState();
+      pushHistory();
+      var target = d.target || S.project.target;
+      var html = '<div class="modal-head"><div><div class="modal-title">🎉 部署成功！</div><div class="modal-sub">你的故事已经装进游戏里啦。</div></div><button class="modal-close" onclick="closeModal()">✕</button></div>' +
+        '<div class="deploy-success">✅ 已写入 <span class="deploy-target">' + esc(target) + '</span></div>' +
+        '<div class="deploy-steps">' +
+          '<div class="deploy-step"><span class="ds-num">1</span><span>启动游戏（点下面按钮，或双击桌面的《天使☆騒々 RE-BOOT!》）</span></div>' +
+          '<div class="deploy-step"><span class="ds-num">2</span><span>在游戏标题画面点「<b>开始游戏 / 从头开始</b>」</span></div>' +
+          '<div class="deploy-step"><span class="ds-num">3</span><span>开场就会演出你做的故事！玩完回这里点「♻ 还原游戏」</span></div>' +
+        '</div>' +
+        '<details style="margin-bottom:8px;"><summary style="font-size:11.5px;color:#7b81a6;cursor:pointer;">查看编译日志</summary><div class="deploy-log">' + esc(d.log || '') + '</div></details>' +
+        '<div class="modal-actions"><button class="btn ghost" onclick="closeModal()">关闭</button><button class="btn restore" onclick="closeModal(); restoreGame();">♻ 还原游戏</button><button class="btn primary" onclick="launchGame()">🎮 启动游戏</button></div>';
+      showModal(html, 'narrow');
+    } else {
+      var html2 = '<div class="modal-head"><div><div class="modal-title">😣 部署没有成功</div><div class="modal-sub">别担心，根据下面的提示改一下就好。</div></div><button class="modal-close" onclick="closeModal()">✕</button></div>' +
+        '<div class="deploy-error">编译或部署出错了，详见下方日志</div>' +
+        '<div class="deploy-log">' + esc(d.log || '（没有日志）') + '</div>' +
+        '<div class="modal-actions"><button class="btn primary" onclick="closeModal()">关闭</button></div>';
+      showModal(html2, 'narrow');
+    }
+    refreshDeployedState();
+  } catch(e){
+    var html3 = '<div class="modal-head"><div><div class="modal-title">😣 部署没有成功</div></div><button class="modal-close" onclick="closeModal()">✕</button></div><div class="deploy-error">' + esc(e.message) + '</div><div class="modal-actions"><button class="btn primary" onclick="closeModal()">关闭</button></div>';
+    showModal(html3, 'narrow');
+  }
+}
+async function refreshDeployedState(){
+  try { var d = await api('/api/studio/state'); S.deployed = d.deployed || []; renderDeployedState(); } catch(e){}
+}
+async function restoreGame(){
+  if(S.preview) stopPreview();
+  if(!confirm('要把游戏恢复成原版吗？你部署的文件会被还原（作品本身不会丢）。')) return;
+  try {
+    var d = await post('/api/studio/restore', {});
+    if(d.ok){ toast('已还原游戏，现在是原版啦','ok'); await refreshDeployedState(); }
+    else { toast('还原失败：' + (d.log || '没有可还原的文件'), 'warn'); }
+  } catch(e){ toast('还原失败：' + e.message, 'err'); }
+}
+async function launchGame(){
+  try {
+    var d = await post('/api/studio/launch', {});
+    if(d.ok){ toast('正在启动游戏…稍等几秒，没弹出来就检查一下任务栏','ok'); }
+    else { toast('启动失败：' + (d.error || '找不到游戏程序'), 'err'); }
+  } catch(e){ toast('启动失败：' + e.message, 'err'); }
+}
+/* ---------- krkr standalone build ---------- */
+function openKrkrModal(){
+  if(S.preview) stopPreview();
+  var st = totalStats();
+  var title = (S.project && S.project.name) || '我的作品';
+  var html = '<div class="modal-head"><div><div class="modal-title">🎬 构建 krkr 游戏</div><div class="modal-sub">把当前作品编译成独立的 KiriKiri（krkr）游戏，不用改动原游戏。</div></div><button class="modal-close" onclick="closeModal()">✕</button></div>' +
+    '<div class="deploy-summary">即将构建：<b>' + esc(title) + '</b><br>共 <b>' + st.scenes + '</b> 幕 · <b>' + st.blocks + '</b> 块积木 · <b>' + st.says + '</b> 句台词</div>' +
+    '<div class="hint-box">✨ krkr 版自带 1280×720 画面、柚子风标题画面与消息框、真实立绘/表情/背景/BGM/语音/SE，以及存档读档、历史回看、自动播放、返回标题。构建完成后可以直接启动游玩；输出到 krkr 的 out/studio_&lt;作品名&gt; 目录，不会改动官方游戏。</div>' +
+    '<div class="modal-actions"><button class="btn ghost" onclick="closeModal()">再想想</button><button class="btn krkr" id="krkrConfirmBtn" onclick="doKrkrBuild()">🎬 开始构建</button></div>';
+  showModal(html, 'narrow', 'krkr');
+}
+async function doKrkrBuild(){
+  var btn = $('krkrConfirmBtn');
+  if(btn){ btn.disabled = true; btn.innerHTML = '<span class="busy-spinner"></span>正在构建 krkr 游戏…'; }
+  try {
+    var d = await post('/api/studio/krkr', {project:S.project});
+    if(d.ok){
+      S.krkrOut = d.out;
+      var stats = d.stats || {};
+      var statLine = '背景 <b>' + (stats.bg || 0) + '</b> · BGM <b>' + (stats.bgm || 0) + '</b> · 立绘 <b>' + (stats.tachie || 0) + '</b> · 语音 <b>' + (stats.voice || 0) + '</b> · 音效 <b>' + (stats.se || 0) + '</b>' + ((stats.buttons || 0) ? ' · 选项按钮 <b>' + stats.buttons + '</b>' : '');
+      var warnNote = (d.warnings && d.warnings.length) ? '<div class="hint-box" style="margin-top:8px;"><b>⚠ 构建提醒（' + d.warnings.length + ' 条，不影响运行）：</b><br>' + d.warnings.slice(0, 8).map(function(w){ return '· ' + esc(w); }).join('<br>') + '</div>' : '';
+      var html = '<div class="modal-head"><div><div class="modal-title">🎉 krkr 游戏构建成功！</div><div class="modal-sub">你的故事已经变成一个独立的 KiriKiri 游戏啦。</div></div><button class="modal-close" onclick="closeModal()">✕</button></div>' +
+        '<div class="deploy-success">✅ 已输出到 <span class="deploy-target">' + esc(d.out || '') + '</span></div>' +
+        '<div class="deploy-summary" style="margin-top:9px;">' + statLine + '</div>' + warnNote +
+        '<div class="hint-box" style="margin-top:8px;">启动后会弹出新的游戏窗口；标题画面点「开始游戏」即可试玩。关闭窗口后，下次也可以在 krkr 的 out 目录里双击 krkr.exe 或重新构建并启动。</div>' +
+        '<details style="margin-top:8px;"><summary style="font-size:11.5px;color:#7b81a6;cursor:pointer;">查看构建日志</summary><div class="deploy-log">' + esc(d.log || '') + '</div></details>' +
+        '<div class="modal-actions"><button class="btn ghost" onclick="closeModal()">关闭</button><button class="btn krkr" onclick="launchKrkr()">🎮 启动 krkr 游戏</button></div>';
+      showModal(html, 'narrow');
+    } else {
+      var html2 = '<div class="modal-head"><div><div class="modal-title">😣 krkr 构建没有成功</div><div class="modal-sub">看看下面的日志，改一下剧本或资源再试。</div></div><button class="modal-close" onclick="closeModal()">✕</button></div>' +
+        '<div class="deploy-error">构建或检查出错了，详见下方日志</div>' +
+        '<div class="deploy-log">' + esc(d.log || '（没有日志）') + '</div>' +
+        '<div class="modal-actions"><button class="btn primary" onclick="closeModal()">关闭</button></div>';
+      showModal(html2, 'narrow');
+    }
+  } catch(e){
+    var html3 = '<div class="modal-head"><div><div class="modal-title">😣 krkr 构建没有成功</div></div><button class="modal-close" onclick="closeModal()">✕</button></div><div class="deploy-error">' + esc(e.message) + '</div><div class="modal-actions"><button class="btn primary" onclick="closeModal()">关闭</button></div>';
+    showModal(html3, 'narrow');
+  }
+}
+function toggleYscTheme(){
+  var dark = !document.body.classList.contains('ysc-dark');
+  document.body.classList.toggle('ysc-dark', dark);
+  if($('yscThemeBtn')) $('yscThemeBtn').textContent = dark ? '☀ 浅色' : '🌙 暗黑';
+  try { localStorage.setItem('ysc_studio_theme', dark ? 'dark' : 'light'); } catch(e){}
+}
+async function openPlayPreview(){
+  if(!S.project) return;
+  try {
+    var d = await post('/api/studio/play_preview', {project:S.project});
+    if(!d.ok){ toast('生成失败：' + (d.error || '未知错误'), 'err'); return; }
+    var html = '<div class="modal-head"><div><div class="modal-title">📄 .play 剧本代码预览</div><div class="modal-sub">可直接复制粘贴到 KRKR_Studio 代码 IDE 中继续精修</div></div><button class="modal-close" onclick="closeModal()">✕</button></div>' +
+      '<textarea id="yscPlayBox" readonly style="width:100%;height:360px;font:12.5px/1.6 Consolas,monospace;padding:10px;border:1px solid #d9dcef;border-radius:8px">' + esc(d.play || '') + '</textarea>' +
+      '<div class="modal-actions"><button class="btn ghost" onclick="closeModal()">关闭</button><button class="btn primary" onclick="copyYscPlay()">📋 复制代码</button></div>';
+    showModal(html, 'narrow');
+  } catch(e){ toast('预览失败：' + e.message, 'err'); }
+}
+function copyYscPlay(){
+  var ta = $('yscPlayBox'); if(!ta) return;
+  ta.select();
+  if(navigator.clipboard && navigator.clipboard.writeText){
+    navigator.clipboard.writeText(ta.value).then(function(){ toast('已复制 .play 代码', 'ok'); });
+  } else {
+    try { document.execCommand('copy'); toast('已复制 .play 代码', 'ok'); } catch(e){}
+  }
+}
+async function launchKrkr(){
+  try {
+    var d = await post('/api/studio/krkr/launch', {out:S.krkrOut});
+    if(d.ok){ toast('正在启动 krkr 游戏…窗口会在几秒内弹出来','ok'); }
+    else { toast('启动失败：' + (d.error || '找不到 krkr 游戏'), 'err'); }
+  } catch(e){ toast('启动失败：' + e.message, 'err'); }
+}
+async function exportStudioCsv(){
+  if(!S.project) return;
+  try {
+    var d = await post('/api/studio/export_csv', {project:S.project});
+    if(!d.ok){ toast('导出台本失败：' + (d.error || '未知错误'), 'err'); return; }
+    var blob = new Blob([d.content || ''], {type:'text/csv;charset=utf-8'});
+    var a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = d.filename || 'studio_台本.csv';
+    document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(function(){ URL.revokeObjectURL(a.href); }, 1500);
+    toast('已导出配音台本（共 ' + (d.rows || 0) + ' 条）：' + a.download, 'ok');
+  } catch(e){ toast('导出失败：' + e.message, 'err'); }
+}
+async function exportToKrkrEditor(){
+  if(!S.project) return;
+  try {
+    var d = await post('/api/studio/export_krkr', {project:S.project});
+    if(!d.ok){ toast('导出失败：' + (d.error || '未知错误'), 'err'); return; }
+    var html = '<div class="modal-head"><div><div class="modal-title">📤 已发送到 KRKR 编辑器</div><div class="modal-sub">可在 KRKR Studio IDE（8900 端口）点击「打开」继续精修特效、19 套插件与配音。</div></div><button class="modal-close" onclick="closeModal()">✕</button></div>' +
+      '<div style="font-size:13px;line-height:1.7"><div><b>工程文件：</b><code>' + esc(d.path || d.file || '') + '</code></div>' +
+      '<div><b>场景数：</b>' + (d.scenes || 0) + ' 幕' + (d.warnings && d.warnings.length ? ' · 告警 ' + d.warnings.length + ' 条' : '') + '</div></div>' +
+      '<div class="modal-actions"><button class="btn ghost" onclick="window.open(\'' + esc(d.krkrUrl || 'http://127.0.0.1:8900/') + '\', \'_blank\')">⚡ 打开 KRKR Studio IDE</button><button class="btn primary" onclick="closeModal()">知道了</button></div>';
+    showModal(html, 'narrow');
+    toast('已导出到 KRKR 编辑器：' + (d.file || ''), 'ok');
+  } catch(e){ toast('导出失败：' + e.message, 'err'); }
+}
+function studioSearchHits(find, scope){
+  var hits = [];
+  if(!find || !S.project) return hits;
+  (S.project.scenes || []).forEach(function(sc){
+    if(scope === 'scene' && sc.id !== S.sceneId) return;
+    (sc.blocks || []).forEach(function(b){
+      if(b.type !== 'say') return;
+      var txt = String(b.text || '');
+      var cnt = txt.split(find).length - 1;
+      if(cnt > 0) hits.push({scene:sc.id, sceneName:sc.name || sc.id, block:b.id, speaker:b.speaker || '', text:txt, count:cnt});
+    });
+  });
+  return hits;
+}
+function openSearchModal(){
+  var html = '<div class="modal-head"><div><div class="modal-title">🔍 查找与替换台词</div><div class="modal-sub">支持跨幕定位与一键批量替换（可 Ctrl+Z 整体撤销）</div></div><button class="modal-close" onclick="closeModal()">✕</button></div>' +
+    '<div style="display:flex;gap:8px;margin-bottom:8px;align-items:center"><input id="stFind" placeholder="输入要查找的文字…" oninput="updateStudioSearch()" style="flex:1;min-width:0;width:auto;padding:7px 10px;border:1px solid #d9dcef;border-radius:8px">' +
+    '<select id="stScope" onchange="updateStudioSearch()" style="flex:0 0 auto;width:auto;min-width:108px;padding:7px 10px;border:1px solid #d9dcef;border-radius:8px"><option value="all">全部场景</option><option value="scene">仅当前幕</option></select></div>' +
+    '<div style="display:flex;gap:8px;margin-bottom:10px;align-items:center"><input id="stRepl" placeholder="替换为…（留空表示删除）" style="flex:1;min-width:0;width:auto;padding:7px 10px;border:1px solid #d9dcef;border-radius:8px">' +
+    '<button class="btn primary" style="flex:0 0 auto" onclick="studioReplaceAll()">全部替换</button></div>' +
+    '<div id="stSearchStat" style="font-size:12px;color:#7b81a6;margin-bottom:6px"></div>' +
+    '<div id="stSearchList" style="max-height:260px;overflow-y:auto;display:flex;flex-direction:column;gap:5px"></div>' +
+    '<div class="modal-actions"><button class="btn ghost" onclick="closeModal()">关闭</button></div>';
+  showModal(html, 'narrow');
+  updateStudioSearch();
+  try { if($('stFind')) $('stFind').focus(); } catch(e){}
+}
+function updateStudioSearch(){
+  var find = ($('stFind') && $('stFind').value) || '';
+  var scope = ($('stScope') && $('stScope').value) || 'all';
+  var stat = $('stSearchStat'), list = $('stSearchList');
+  if(!stat || !list) return;
+  if(!find){ stat.textContent = '输入关键字开始搜索。'; list.innerHTML = ''; return; }
+  var hits = studioSearchHits(find, scope);
+  var total = hits.reduce(function(a, h){ return a + h.count; }, 0);
+  stat.textContent = hits.length ? ('共 ' + hits.length + ' 句台词，' + total + ' 处匹配') : '没有找到匹配台词';
+  list.innerHTML = hits.map(function(h){
+    return '<button type="button" onclick="studioJumpHit(\'' + h.scene + '\',\'' + h.block + '\')" style="text-align:left;padding:7px 10px;border:1px solid #e6e9f6;border-radius:8px;background:#fafbff;cursor:pointer;font-size:12px">' +
+      '<b style="color:#5b5ce6">[' + esc(h.sceneName) + ']</b> ' + (h.speaker ? '【' + esc(h.speaker) + '】' : '') + esc(h.text.slice(0, 60)) + (h.count > 1 ? ' <span style="color:#f25d7a">×' + h.count + '</span>' : '') + '</button>';
+  }).join('');
+}
+function studioJumpHit(sid, bid){
+  closeModal();
+  if(S.preview) stopPreview();
+  S.sceneId = sid; S.selectedBlockId = bid;
+  renderAll();
+  toast('已定位台词');
+}
+function studioReplaceAll(){
+  var find = ($('stFind') && $('stFind').value) || '';
+  if(!find){ toast('请先输入要查找的文字'); return; }
+  var scope = ($('stScope') && $('stScope').value) || 'all';
+  var hits = studioSearchHits(find, scope);
+  if(!hits.length){ toast('没有可替换的匹配'); return; }
+  var repl = ($('stRepl') && $('stRepl').value) || '';
+  if(S.preview) stopPreview();
+  var n = 0;
+  hits.forEach(function(h){
+    var sc = findScene(h.scene); if(!sc) return;
+    var bl = (sc.blocks || []).filter(function(x){ return x.id === h.block; })[0];
+    if(!bl || bl.type !== 'say') return;
+    bl.text = String(bl.text || '').split(find).join(repl);
+    n += h.count;
+  });
+  pushHistory();
+  S.sceneId = hits[0].scene; S.selectedBlockId = hits[0].block;
+  closeModal();
+  renderAll();
+  toast('已替换 ' + n + ' 处（' + hits.length + ' 句台词），可 Ctrl+Z 撤销', 'ok');
+}
+/* ---------- init & shortcuts ---------- */
+function fillDatalists(){
+  var assets = S.assets || {};
+  function fill(id, arr){ var el = $(id); if(el) el.innerHTML = (arr || []).map(function(n){ return '<option value="' + esc(n) + '">'; }).join(''); }
+  fill('bgList', assets.bgs);
+  fill('charList', (assets.chars || []).concat(['李空']));
+  fill('bgmList', assets.bgms);
+  fill('voiceList', assets.voices);
+}
+async function init(){
+  try {
+    S.boot = await api('/api/studio/bootstrap');
+    S.assets = S.boot.assets || {bgs:[],chars:[],bgms:[],voices:[]};
+    S.tachie = S.boot.tachie || S.assets.tachie || {};
+    S.targets = S.boot.targets || [];
+    S.defaultTarget = S.boot.defaultTarget || 'x_【共通】01.ks.scn';
+    S.demo = S.boot.demo || null;
+    S.saved = S.boot.saved || [];
+    S.deployed = S.boot.deployed || [];
+  } catch(e){
+    console.error(e);
+    S.assets = {bgs:['空_昼','空_夜','学院_教室a','画面_黒','画面_白'], chars:['由月','来海','天音'], bgms:['bgm24','bgm12'], voices:[]};
+    S.tachie = {};
+    S.targets = ['x_【共通】01.ks.scn'];
+    toast('连接服务器失败，部分素材可能不可用：' + e.message, 'warn');
+  }
+  fillDatalists();
+  renderDeployedState();
+  var saved = null;
+  try { saved = localStorage.getItem(LS_KEY); } catch(e){}
+  var hasSaved = false;
+  if(saved){
+    try {
+      var p = JSON.parse(saved);
+      if(p && Array.isArray(p.scenes) && p.scenes.length){ S.project = p; hasSaved = true; }
+    } catch(e){}
+  }
+  if(hasSaved){
+    normalizeClient();
+    S.sceneId = S.project.start;
+    S.selectedBlockId = pickDefaultBlock(S.sceneId);
+    resetHistory();
+    renderAll();
+  } else {
+    S.project = blankProject();
+    S.sceneId = S.project.start;
+    S.selectedBlockId = null;
+    resetHistory();
+    renderAll();
+    openWelcome();
+  }
+}
+document.addEventListener('keydown', function(e){
+  var tag = (e.target && e.target.tagName) || '';
+  var typing = tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT';
+  if(e.key === 'Escape'){
+    if(S.preview){ stopPreview(); return; }
+    if(S.modal){ closeModal(); return; }
+  }
+  if((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'z' && !typing){ e.preventDefault(); if(e.shiftKey) redo(); else undo(); }
+  if((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'y' && !typing){ e.preventDefault(); redo(); }
+  if((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'd' && !typing && !S.preview && S.selectedBlockId){ e.preventDefault(); duplicateBlock(S.selectedBlockId); }
+  if((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'f'){ e.preventDefault(); openSearchModal(); }
+  if((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 's'){ e.preventDefault(); openSaveModal('save'); }
+  if((e.key === 'Delete' || e.key === 'Backspace') && !typing && S.selectedBlockId && !S.preview){
+    e.preventDefault();
+    deleteBlock(S.selectedBlockId);
+  }
+});
+init();
+try { if(localStorage.getItem('ysc_studio_theme') === 'dark'){ document.body.classList.add('ysc-dark'); if($('yscThemeBtn')) $('yscThemeBtn').textContent = '☀ 浅色'; } } catch(e){}
+</script>
+</body>
+</html>

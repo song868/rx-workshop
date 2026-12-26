@@ -1,0 +1,35 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+.venv/
+venv/
+.pytest_cache/
+
+# Local machine configuration & user projects
+ysc_config.local.json
+ysc_config.json
+out/
+work/
+assets/
+YSC_Studio.exe
+
+# Game files & archives (never commit)
+*.scn
+*.xp3
+*.pbd
+*.tlg
+*.ogg
+*.opus
+*.wav
+*.mp3
+*.orig
+*.ysc-bak
+*.ysproj.json
+
+# OS & editor junk
+.DS_Store
+Thumbs.db
+*.log
+*.bak
+*.tmp
