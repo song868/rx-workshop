@@ -13,8 +13,8 @@ namespace StudioLauncher
     {
         private const int DefaultPort = 8899;
         private const string ProbePath = "/api/studio/bootstrap";
-        private const string AppClass = "YSCStudioApp";
-        private const string AppTitle = "YSC Studio";
+        private const string AppClass = "RXWorkshopApp";
+        private const string AppTitle = "RX 二创工坊";
 
         [STAThread]
         static int Main(string[] args)
