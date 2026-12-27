@@ -850,8 +850,14 @@ def assets_for_editor():
         import ysc_io
         _h, root = ysc_io.load(DEFAULT_BASE)
         raw = ysc_serve._asset_lists(root)
+        raw_bgs = [x['name'] for x in raw.get('bgs', [])]
+        # Filter out non-image stage overlays (e.g. 'wing') when local bgimage dirs exist
+        if any(os.path.isdir(d) for d in BG_IMG_DIRS):
+            real_bgs = [nm for nm in raw_bgs if stage_image_path('bg', nm)]
+            if real_bgs:
+                raw_bgs = real_bgs
         data = {
-            'bgs': [x['name'] for x in raw.get('bgs', [])],
+            'bgs': raw_bgs,
             'chars': [x['name'].replace('.stand', '') for x in raw.get('chars', [])],
             'bgms': [x['name'] for x in raw.get('bgms', [])],
             'voices': [x['name'] for x in raw.get('voices', [])],
