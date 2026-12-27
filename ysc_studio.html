@@ -177,8 +177,8 @@ body.previewing .stage{cursor:pointer;box-shadow:inset 0 0 0 2px rgba(255,107,15
  .stage-dialog.has-avatar{padding-left:22%;}
  .stage-dialog.has-avatar .speaker-tag{left:22%;}
  .stage-avatar{position:absolute;left:1.2%;bottom:0;height:39%;width:auto;max-width:21%;object-fit:contain;object-position:bottom center;z-index:5;pointer-events:none;border:none;outline:none;border-radius:0;background:transparent;box-shadow:none;filter:none;}
- .stage-dialog::before{content:'';position:absolute;left:3%;right:3%;top:14%;height:1px;border-radius:1px;background:linear-gradient(90deg,rgba(255,255,255,0),rgba(255,255,255,.36) 20%,rgba(255,255,255,.36) 80%,rgba(255,255,255,0));}
- .stage-dialog .speaker-tag{position:absolute;top:2px;left:16px;background:linear-gradient(90deg,rgba(18,22,36,.52),rgba(18,22,36,.08));border-left:3px solid #ff88b8;border-radius:0 999px 999px 0;padding:2px 14px 2px 10px;font-size:clamp(10px,1vw,13px);font-weight:800;box-shadow:none;letter-spacing:.5px;border-top:none;border-right:none;border-bottom:none;text-shadow:0 1px 4px rgba(0,0,0,.8);}
+ .stage-dialog::before{content:'';position:absolute;left:3%;right:3%;top:2%;height:1px;border-radius:1px;background:linear-gradient(90deg,rgba(255,255,255,0),rgba(255,255,255,.42) 20%,rgba(255,255,255,.42) 80%,rgba(255,255,255,0));}
+ .stage-dialog .speaker-tag{position:absolute;top:7px;left:16px;background:linear-gradient(90deg,rgba(18,22,36,.52),rgba(18,22,36,.08));border-left:3px solid #ff88b8;border-radius:0 999px 999px 0;padding:2px 14px 2px 10px;font-size:clamp(10px,1vw,13px);font-weight:800;box-shadow:none;letter-spacing:.5px;border-top:none;border-right:none;border-bottom:none;text-shadow:0 1px 4px rgba(0,0,0,.8);}
  .stage-dialog .dialog-text{font-size:clamp(11px,1.08vw,16px);line-height:1.55;font-weight:600;text-shadow:0 1px 4px rgba(0,0,0,.85),0 0 8px rgba(0,0,0,.45);word-break:break-word;white-space:pre-wrap;}
 .stage-choice{position:absolute;left:50%;top:15%;transform:translateX(-50%);width:72%;display:flex;flex-direction:column;gap:7px;z-index:5;}
 .choice-caption{font-size:10px;font-weight:800;color:#fff;text-align:center;background:rgba(255,92,138,.88);border-radius:999px;padding:2px 10px;align-self:center;letter-spacing:1px;}
@@ -373,6 +373,33 @@ body.ysc-dark .flow-bar{color:#b4bad6;}
 body.ysc-dark .script-head,body.ysc-dark .props-head{border-color:#2f3144;}
 body.ysc-dark .deploy-target{background:#322d5a;color:#d8d0ff;}
 body.ysc-dark #stSearchList button{background:#27293a !important;border-color:#3c3f58 !important;color:#e2e4f0 !important;}
+/* RX Workshop AI Bridge modal */
+.rxa-tabs{display:flex;gap:6px;margin:0 0 12px;border-bottom:1px solid #e5e7f0;padding-bottom:10px;flex-wrap:wrap;}
+body.ysc-dark .rxa-tabs{border-bottom-color:#2f3246;}
+.rxa-tab{padding:6px 14px;border-radius:9px;font-size:12.5px;font-weight:750;background:#f2f3fb;color:#4a4f78;border:1px solid transparent;cursor:pointer;}
+.rxa-tab.active{background:linear-gradient(135deg,#6c5ce7,#8b5cf6);color:#fff;box-shadow:0 4px 12px rgba(108,92,231,.28);}
+body.ysc-dark .rxa-tab{background:#282a3b;color:#cfd3ec;}
+body.ysc-dark .rxa-tab.active{background:linear-gradient(135deg,#6c5ce7,#8b5cf6);color:#fff;}
+.rxa-presets{display:flex;gap:7px;flex-wrap:wrap;align-items:center;margin-bottom:10px;}
+.rxa-pre{padding:5px 12px;border-radius:999px;font-size:12px;font-weight:700;background:#f4f5fe;color:#4a4f78;border:1px solid #d9ddf2;cursor:pointer;}
+.rxa-pre.active{background:rgba(108,92,231,.14);border-color:#7c6cf6;color:#5b45e0;}
+body.ysc-dark .rxa-pre{background:#252738;color:#c8cce4;border-color:#3d415a;}
+body.ysc-dark .rxa-pre.active{background:rgba(124,92,246,.28);border-color:#9e86ff;color:#ede9fe;}
+.rxa-live{margin-left:auto;display:inline-flex;align-items:center;gap:5px;font-size:12px;color:#5a6089;cursor:pointer;user-select:none;white-space:nowrap;flex-shrink:0;}
+body.ysc-dark .rxa-live{color:#aeb4d2;}
+.rxa-ta{width:100%;min-height:310px;border-radius:11px;padding:12px 13px;font:12.5px/1.6 Consolas,"Cascadia Code",monospace;background:#f6f7fe;color:#1f2338;border:1.5px solid #dfe2f2;resize:vertical;}
+body.ysc-dark .rxa-ta{background:#12141e;color:#dce5ff;border-color:#33374d;}
+.rxa-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:10px;}
+.rxa-box{border-radius:12px;padding:12px 14px;background:#f7f8fe;border:1px solid #e4e6f6;}
+body.ysc-dark .rxa-box{background:#25283a;border-color:#363a52;}
+.rxa-box h4{margin:0 0 6px;font-size:13.5px;color:#5b45e0;}
+body.ysc-dark .rxa-box h4{color:#b4a7ff;}
+.rxa-box p,.rxa-box li{margin:0;font-size:12.3px;line-height:1.58;color:#464c76;}
+body.ysc-dark .rxa-box p,body.ysc-dark .rxa-box li{color:#cbd1ec;}
+.rxa-box ul{margin:4px 0 0 16px;padding:0;}
+.rxa-code{font-family:Consolas,"Cascadia Code",monospace;font-size:11.5px;padding:1px 5px;border-radius:4px;background:rgba(108,92,231,.13);color:#4f3cc9;}
+body.ysc-dark .rxa-code{background:rgba(139,92,246,.24);color:#d8ccff;}
+.modal-card.wide{width:min(920px,96vw);}
 </style>
 </head>
 <body>
@@ -397,6 +424,7 @@ body.ysc-dark #stSearchList button{background:#27293a !important;border-color:#3
     <button class="tb" id="yscThemeBtn" onclick="toggleYscTheme()" title="切换暗黑/浅色主题">🌙 暗黑</button>
     <button class="tb" id="btnUndo" onclick="undo()" title="撤销 (Ctrl+Z)">↩ 撤销</button>
     <button class="tb" id="btnRedo" onclick="redo()" title="重做 (Ctrl+Y)">↪ 重做</button>
+    <button class="tb" id="btnAiBridge" onclick="openAiBridgeModal('prompt')" title="AI Agent 接入与架构交接手册" style="background:linear-gradient(135deg,rgba(124,92,246,.34),rgba(56,189,248,.28));border:1px solid rgba(196,181,253,.55);">🤖 AI 接入</button>
     <button class="tb" onclick="openSettings()">⚙️ 设置</button>
   </div>
 </header>
@@ -412,7 +440,7 @@ body.ysc-dark #stSearchList button{background:#27293a !important;border-color:#3
     <button class="btn ghost" onclick="loadDemo()">✨ 载入示例</button>
     <button class="btn preview" onclick="startPreview()">▶ 预览试玩</button>
     <button class="btn krkr" onclick="openKrkrModal()">🎬 构建 krkr 游戏</button>
-    <button class="btn ghost" onclick="exportToKrkrEditor()" title="导出为 .kproj.json 到 KRKR 编辑器">📤 发送到 KRKR 编辑器</button>
+    <button class="btn ghost" onclick="exportToKrkrEditor()" title="导出为 .kproj.json 到 RX 编辑器">📤 发送到 RX 编辑器</button>
     <button class="btn deploy" onclick="openDeployModal()">🚀 部署到游戏</button>
     <button class="btn restore" onclick="restoreGame()">♻ 还原游戏</button>
   </div>
@@ -2213,7 +2241,7 @@ async function openPlayPreview(){
   try {
     var d = await post('/api/studio/play_preview', {project:S.project});
     if(!d.ok){ toast('生成失败：' + (d.error || '未知错误'), 'err'); return; }
-    var html = '<div class="modal-head"><div><div class="modal-title">📄 .play 剧本代码预览</div><div class="modal-sub">可直接复制粘贴到 KRKR_Studio 代码 IDE 中继续精修</div></div><button class="modal-close" onclick="closeModal()">✕</button></div>' +
+    var html = '<div class="modal-head"><div><div class="modal-title">📄 .play 剧本代码预览</div><div class="modal-sub">可直接复制粘贴到 RX 编辑器中继续精修</div></div><button class="modal-close" onclick="closeModal()">✕</button></div>' +
       '<textarea id="yscPlayBox" readonly style="width:100%;height:360px;font:12.5px/1.6 Consolas,monospace;padding:10px;border:1px solid #d9dcef;border-radius:8px">' + esc(d.play || '') + '</textarea>' +
       '<div class="modal-actions"><button class="btn ghost" onclick="closeModal()">关闭</button><button class="btn primary" onclick="copyYscPlay()">📋 复制代码</button></div>';
     showModal(html, 'narrow');
@@ -2332,6 +2360,186 @@ function studioReplaceAll(){
   renderAll();
   toast('已替换 ' + n + ' 处（' + hits.length + ' 句台词），可 Ctrl+Z 撤销', 'ok');
 }
+/* ---------- AI Agent Bridge (RX 二创工坊人机交接中心) ---------- */
+var RX_AI_STATE = { tab:'prompt', preset:'full', includeLive:true };
+function buildWorkshopAiPrompt(preset){
+  var base = [
+    '# RX 二创工坊 (RX Workshop) — 人类 & AI Agent 交接上下文',
+    '',
+    '你正在协助开发、扩展或魔改 **RX 二创工坊（RX Workshop）**——一套 100% 开源（MIT）、可直接修改真实游戏底层剧本文件（`.ks.scn` PSB v3 / KAG `.ks`）的积木式视觉小说二创工具。',
+    '当前默认深度适配柚子社 **《天使☆騒々 RE-BOOT!》**，架构解耦清晰，可按需快速扩展到其他柚子社或 KirikiriZ / PSB v3 作品。',
+    '开源仓库：https://github.com/song868/rx-workshop （伴生纯 KRKR IDE：https://github.com/song868/rx-editor）',
+    '',
+    '## 1. 核心模块地图（人能看懂 · AI 秒定位）',
+    '- `ysc_studio.html` & `ysc_studio.py` & `ysc_serve.py`：可视化三栏积木工坊（拖拽台词/旁白/换背景/立绘/表情/移动/BGM/选择支 + 16:9 柚子风半透明对话框与无框原色头像预览 + 一键部署/还原游戏 + 一键发送到 RX 编辑器）。',
+    '- `ysc.py` & `ysc_cmds.py`：命令行总入口（`doctor` / `find` / `export` / `play` / `unplay` / `graph` / `book` / `diffbook` / `flowdiff` / `deploy` / `restore`）。',
+    '- `psb.py` / `psbw.py` / `ysc_io.py`：保真 PSB v3（`.scn`）二进制读写与 `semantic_equal` 语义差分安全闸门。',
+    '- `ysc_play.py` / `ysc_patch.py` / `ysc_lang.py`：`.play` 人类可读剧本双向编译、YSP 补丁与多语言轨道隔离（`--lang cn/jp/en`）。',
+    '- `ysc_stage.py` & `ysc_stagecat.py`：角色差分立绘、表情网格、背景与语音资产索引。',
+    '- `ysc_pack.py` & `ysc_xp3.py`：自动 `.orig`/`.ysc-bak` 无损备份部署、一键还原与 XP3 封包。',
+    '- `kag.py` / `kag_parse.py` / `kag_edit.py` / `kag_io.py`：纯 Python 零依赖传统 KAG（`.ks`）剧本解析编辑器。',
+    '- `ysc_config.py`：外部游戏与素材目录配置（通过 `ysc_config.local.json` 或 `YSC_*` 环境变量）。',
+    '',
+    '## 2. 必守 4 条开发安全铁律',
+    '1. **PSB v3 数值保真**：写回 `.scn` 时严守原始 `float32`/`float64` 类型，未改子树必须通过 `semantic_equal` 验证零漂移。',
+    '2. **多语言安全通道**：只修改 `--lang` 指定语言轨，不破坏日/英等其他轨道。',
+    '3. **无损可回滚**：写入游戏目录前必须留存原始备份，保障「♻ 还原游戏」随时生效。',
+    '4. **美学与合规红线**：舞台保持柚子风柔和半透明对话框 + 无框原色头像；严禁向 MIT 仓库提交商业游戏素材或个人绝对路径。',
+    '',
+    '## 3. 修改后必跑验证',
+    '- `python -m unittest tests/test_kag.py -v`',
+    '- `python -m unittest tests/test_ysc_oss.py -v`',
+    '- `python ysc.py doctor`'
+  ];
+  if(preset === 'adapt'){
+    base.push(
+      '',
+      '## 4. 本次任务目标：把 RX 二创工坊适配到另一款 Galgame',
+      '请先检查 `ysc_config.py`、`ysc_stagecat.py`、`ysc_lang.py` 与 `ysc_play.py`，然后帮我完成以下新作品适配：',
+      '- 目标游戏与引擎格式：【在这里填写游戏名，例如：千恋*万花 / 魔女的夜宴 / 星光咖啡馆与死神之蝶（PSB v3 或 KAG3）】',
+      '- 需要适配的内容：角色立绘与表情命名映射、剧本入口与语言轨识别、安全可回滚的补丁部署目录。'
+    );
+  } else if(preset === 'mod'){
+    base.push(
+      '',
+      '## 4. 本次任务目标：定制工坊界面 / 新增演出积木或对比功能',
+      '关键入口定位：',
+      '- 积木定义、属性编辑与舞台预览：`ysc_studio.html`',
+      '- HTTP 接口与部署/导出逻辑：`ysc_serve.py` & `ysc_studio.py`',
+      '- `.play` 语法与原剧情对比书：`ysc_play.py` & `ysc_diff.py` & `ysc_book.py`',
+      '- 我想新增或修改的功能是：【在这里写你的需求，例如：新增震屏/闪白积木、加一个原剧情对照抽屉或自定义主题】'
+    );
+  } else {
+    base.push(
+      '',
+      '## 4. 接下来请帮我完成以下任务',
+      '请先确认你已理解以上架构与安全铁律，然后帮我实现：【在这里写你的需求，比如：写一段《天使☆騒々 RE-BOOT!》整活二创 `.play` 剧本 / 适配新游戏 / 给工坊加新功能】'
+    );
+  }
+  if(RX_AI_STATE.includeLive && S.project){
+    var st = totalStats();
+    var chars = (S.assets && S.assets.chars) ? S.assets.chars.slice(0, 10).join('、') : '未加载';
+    base.push(
+      '',
+      '## 5. 当前工坊实时上下文（自动采集）',
+      '- 当前作品：`《' + (S.project.name || '未命名作品') + '》`（' + st.scenes + ' 幕 · ' + st.blocks + ' 块积木 · ' + st.says + ' 句台词）',
+      '- 目标部署剧本文件：`' + (S.project.target || S.defaultTarget || 'x_【共通】01.ks.scn') + '`',
+      '- 已索引立绘角色：' + chars + '（共 ' + ((S.assets && S.assets.chars && S.assets.chars.length) || 0) + ' 名）'
+    );
+  }
+  return base.join('\n');
+}
+function renderAiBridgeModal(){
+  var tab = RX_AI_STATE.tab;
+  var pre = RX_AI_STATE.preset;
+  var origin = location.origin || 'http://127.0.0.1:8765';
+  var body = '';
+  if(tab === 'prompt'){
+    body =
+      '<div class="rxa-presets">' +
+        '<button type="button" class="rxa-pre' + (pre==='full'?' active':'') + '" onclick="setAiBridgePreset(\'full\')">🚀 完整项目交接提示词</button>' +
+        '<button type="button" class="rxa-pre' + (pre==='adapt'?' active':'') + '" onclick="setAiBridgePreset(\'adapt\')">🎮 适配其他 Galgame</button>' +
+        '<button type="button" class="rxa-pre' + (pre==='mod'?' active':'') + '" onclick="setAiBridgePreset(\'mod\')">🎨 魔改界面/新增积木</button>' +
+        '<label class="rxa-live"><input type="checkbox"' + (RX_AI_STATE.includeLive?' checked':'') + ' onchange="toggleAiBridgeLive(this.checked)"> 📎 附带作品摘要</label>' +
+      '</div>' +
+      '<textarea id="rxaPromptBox" class="rxa-ta" spellcheck="false">' + esc(buildWorkshopAiPrompt(pre)) + '</textarea>';
+  } else if(tab === 'overview'){
+    body =
+      '<div class="rxa-box" style="margin-bottom:10px;border-left:4px solid #7c6cf6;">' +
+        '<h4>✨ 一句话看懂 RX 二创工坊（人能懂 · AI 也能懂）</h4>' +
+        '<p><b>RX 二创工坊</b> 直接编译并修改真实游戏底层剧本文件（<span class="rxa-code">.ks.scn</span> PSB v3 / KAG <span class="rxa-code">.ks</span>），让你做出的二创像真在过游戏剧情一样原汁原味！当前默认深度适配<b>《天使☆騒々 RE-BOOT!》</b>，代码 100% MIT 开源，你和 AI 都能随时魔改或扩展到别的作品。</p>' +
+      '</div>' +
+      '<div class="rxa-grid">' +
+        '<div class="rxa-box"><h4>🧱 可视化积木与实时舞台</h4><ul>' +
+          '<li><span class="rxa-code">ysc_studio.html</span>：三栏积木编排、表情缩略图网、柚子风半透明对话框 + 无框原色头像。</li>' +
+          '<li>内置跨幕查找替换、配音台本 CSV、网页试玩与暗黑模式。</li>' +
+        '</ul></div>' +
+        '<div class="rxa-box"><h4>⚙️ 保真修改真实游戏文件</h4><ul>' +
+          '<li><span class="rxa-code">psb.py</span> / <span class="rxa-code">psbw.py</span> / <span class="rxa-code">ysc_io.py</span>：原生读写 PSB v3，<span class="rxa-code">semantic_equal</span> 保障零漂移。</li>' +
+          '<li><span class="rxa-code">ysc_pack.py</span>：一键部署到游戏 + 自动留存备份 + 一键还原。</li>' +
+        '</ul></div>' +
+        '<div class="rxa-box"><h4>📊 原剧情对比与剧本工程化</h4><ul>' +
+          '<li><span class="rxa-code">ysc.py unplay / play</span>：原游戏剧本双向反编译与回编。</li>' +
+          '<li><span class="rxa-code">diffbook / flowdiff / graph</span>：原版 ⇄ 二创双列对照书与分支拓扑图。</li>' +
+        '</ul></div>' +
+        '<div class="rxa-box"><h4>🔗 想魔改或适配新游戏找哪？</h4><ul>' +
+          '<li>适配新游戏路径/差分 → <span class="rxa-code">ysc_config.py</span> / <span class="rxa-code">ysc_stagecat.py</span></li>' +
+          '<li>加新积木/改界面 → <span class="rxa-code">ysc_studio.html</span> / <span class="rxa-code">ysc_studio.py</span></li>' +
+          '<li>导出到独立纯 KRKR 游戏 → 一键发送到 <b>RX 编辑器</b></li>' +
+        '</ul></div>' +
+      '</div>';
+  } else {
+    body =
+      '<div class="rxa-grid">' +
+        '<div class="rxa-box"><h4>🤖 方式 1：Agent 打开仓库自动接管</h4>' +
+          '<p>仓库根目录已内置标准 <span class="rxa-code">AGENTS.md</span> 与 <span class="rxa-code">CLAUDE.md</span>。<br>直接用 <b>Antigravity / Cursor / Claude Code / Codex / DeepSeek</b> 打开本项目，AI 会自动读懂全部 PSB v3 规则与模块结构，马上协同魔改或适配新游戏！</p>' +
+        '</div>' +
+        '<div class="rxa-box"><h4>💬 方式 2：网页版 AI 聊天一键交接</h4>' +
+          '<p>切到上方「<b>📋 一键复制 AI 提示词</b>」，复制完整交接文本发给 <b>Gemini / DeepSeek / Claude</b>，即可直接让 AI 帮你写整活剧本、加新积木或适配其他柚子社作品。</p>' +
+        '</div>' +
+        '<div class="rxa-box"><h4>🔌 方式 3：本地 HTTP JSON API</h4><ul>' +
+          '<li><span class="rxa-code">GET ' + esc(origin) + '/api/studio/bootstrap</span> — 获取角色差分、背景与目标剧本列表</li>' +
+          '<li><span class="rxa-code">POST ' + esc(origin) + '/api/studio/play_preview</span> — 积木实时编译为 <span class="rxa-code">.play</span></li>' +
+          '<li><span class="rxa-code">POST ' + esc(origin) + '/api/studio/validate</span> — 剧本静态校验</li>' +
+          '<li><span class="rxa-code">POST ' + esc(origin) + '/api/diffbook</span> — 生成原版 ⇄ 二创对比书</li>' +
+        '</ul></div>' +
+        '<div class="rxa-box"><h4>🤝 100% MIT 开源联合制作</h4>' +
+          '<p>由 <b>松原瑞雪 × DeepSeek × Gemini</b> 共同制作。<br>RX 二创工坊：<span class="rxa-code">github.com/song868/rx-workshop</span><br>伴生 RX 编辑器：<span class="rxa-code">github.com/song868/rx-editor</span></p>' +
+        '</div>' +
+      '</div>';
+  }
+  var html =
+    '<div class="modal-head">' +
+      '<div>' +
+        '<div class="modal-title">🤖 RX 二创工坊 · AI Agent 接入与架构交接手册</div>' +
+        '<div class="modal-sub">100% 完全开源 · 人能一眼看懂 · AI 一键接手魔改或适配其他游戏（支持 Gemini / DeepSeek / Claude）</div>' +
+      '</div>' +
+      '<button class="modal-close" onclick="closeModal()">✕</button>' +
+    '</div>' +
+    '<div class="rxa-tabs">' +
+      '<button type="button" class="rxa-tab' + (tab==='prompt'?' active':'') + '" onclick="setAiBridgeTab(\'prompt\')">📋 一键复制 AI 提示词</button>' +
+      '<button type="button" class="rxa-tab' + (tab==='overview'?' active':'') + '" onclick="setAiBridgeTab(\'overview\')">🗺️ 人类/AI 架构速查</button>' +
+      '<button type="button" class="rxa-tab' + (tab==='connect'?' active':'') + '" onclick="setAiBridgeTab(\'connect\')">🔌 外部 Agent 接入方式</button>' +
+    '</div>' +
+    body +
+    '<div class="modal-actions">' +
+      '<span class="imp-stat">仓库根目录已同步提供标准 AGENTS.md / CLAUDE.md</span>' +
+      '<button class="btn ghost" onclick="downloadWorkshopAgentsMd()">⬇ 导出 AGENTS.md</button>' +
+      '<button class="btn primary" onclick="copyWorkshopAiPrompt()">📋 一键复制给 AI</button>' +
+    '</div>';
+  showModal(html, 'wide', 'ai_bridge');
+}
+function openAiBridgeModal(tab){
+  if(S.preview) stopPreview();
+  if(tab) RX_AI_STATE.tab = tab;
+  renderAiBridgeModal();
+}
+function setAiBridgeTab(tab){ RX_AI_STATE.tab = tab; renderAiBridgeModal(); }
+function setAiBridgePreset(p){ RX_AI_STATE.preset = p; renderAiBridgeModal(); }
+function toggleAiBridgeLive(on){ RX_AI_STATE.includeLive = !!on; renderAiBridgeModal(); }
+function copyWorkshopAiPrompt(){
+  var ta = $('rxaPromptBox');
+  var txt = ta ? ta.value : buildWorkshopAiPrompt(RX_AI_STATE.preset);
+  if(navigator.clipboard && navigator.clipboard.writeText){
+    navigator.clipboard.writeText(txt).then(function(){ toast('✅ 已复制 RX 二创工坊 AI 交接提示词，直接发给 DeepSeek / Gemini / Claude 即可！', 'ok'); }, function(){ fallbackCopyAi(txt); });
+  } else fallbackCopyAi(txt);
+}
+function fallbackCopyAi(txt){
+  var t = document.createElement('textarea'); t.value = txt; t.style.position = 'fixed'; t.style.opacity = '0';
+  document.body.appendChild(t); t.select();
+  try { document.execCommand('copy'); toast('✅ 已复制 AI 交接提示词！', 'ok'); } catch(e){}
+  document.body.removeChild(t);
+}
+function downloadWorkshopAgentsMd(){
+  var txt = buildWorkshopAiPrompt('full');
+  var blob = new Blob([txt], {type:'text/markdown;charset=utf-8'});
+  var url = URL.createObjectURL(blob);
+  var a = document.createElement('a'); a.href = url; a.download = 'AGENTS.md';
+  document.body.appendChild(a); a.click(); document.body.removeChild(a);
+  setTimeout(function(){ URL.revokeObjectURL(url); }, 1000);
+  toast('⬇ 已导出 AGENTS.md 交接手册', 'ok');
+}
+window.RX_WORKSHOP_AI = { open:openAiBridgeModal, buildPrompt:buildWorkshopAiPrompt };
 /* ---------- init & shortcuts ---------- */
 function fillDatalists(){
   var assets = S.assets || {};
