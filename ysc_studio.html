@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>YSC 创作工坊 · 像搭积木一样做视觉小说</title>
+<title>RX 二创工坊 · 像搭积木一样做视觉小说二创</title>
 <style>
 :root{
   --bg:#f3f4fb; --card:#ffffff; --ink:#1f2340; --muted:#6b7194; --line:#e5e8f5;
@@ -173,13 +173,13 @@ body.previewing .stage{cursor:pointer;box-shadow:inset 0 0 0 2px rgba(255,107,15
  .stage-char.right{left:auto;right:3.125cqw;}
  .stage-char svg{height:100%;width:auto;display:block;}
  .stage-char .char-tag{display:none;}
- .stage-dialog{position:absolute;left:3%;right:3%;bottom:3%;min-height:31%;background:linear-gradient(180deg,rgba(38,28,72,.82),rgba(17,15,42,.93));border-radius:11px;padding:17px 15px 10px;color:#fff;z-index:4;box-shadow:0 5px 16px rgba(10,15,45,.32);border:1px solid rgba(255,255,255,.18);backdrop-filter:blur(2px);}
+ .stage-dialog{position:absolute;left:0;right:0;bottom:0;min-height:30%;background:linear-gradient(180deg,rgba(14,18,28,0) 0%,rgba(14,18,28,.46) 16%,rgba(10,14,24,.74) 100%);border-radius:0;padding:22px 18px 10px;color:#fff;z-index:4;box-shadow:none;border:none;backdrop-filter:blur(3px);}
  .stage-dialog.has-avatar{padding-left:22%;}
  .stage-dialog.has-avatar .speaker-tag{left:22%;}
- .stage-avatar{position:absolute;left:1.5%;bottom:0;height:39%;width:auto;max-width:21%;object-fit:contain;object-position:bottom center;z-index:5;pointer-events:none;border:none;border-radius:0;background:transparent;box-shadow:none;}
- .stage-dialog::before{content:'';position:absolute;left:10px;right:10px;top:0;height:2px;border-radius:2px;background:linear-gradient(90deg,rgba(255,157,192,.25),#ff8fb5 35%,#ff5c8a 65%,rgba(201,166,255,.4));}
- .stage-dialog .speaker-tag{position:absolute;top:-12px;left:14px;background:linear-gradient(135deg,#ff8fb5,#ff5c8a);border-radius:999px;padding:3px 14px;font-size:clamp(10px,1vw,13px);font-weight:800;box-shadow:0 3px 8px rgba(255,92,138,.4);letter-spacing:.5px;border:1.5px solid rgba(255,255,255,.65);}
- .stage-dialog .dialog-text{font-size:clamp(11px,1.08vw,16px);line-height:1.55;font-weight:600;text-shadow:0 1px 2px rgba(0,0,0,.35);word-break:break-word;white-space:pre-wrap;}
+ .stage-avatar{position:absolute;left:1.2%;bottom:0;height:39%;width:auto;max-width:21%;object-fit:contain;object-position:bottom center;z-index:5;pointer-events:none;border:none;outline:none;border-radius:0;background:transparent;box-shadow:none;filter:none;}
+ .stage-dialog::before{content:'';position:absolute;left:3%;right:3%;top:14%;height:1px;border-radius:1px;background:linear-gradient(90deg,rgba(255,255,255,0),rgba(255,255,255,.36) 20%,rgba(255,255,255,.36) 80%,rgba(255,255,255,0));}
+ .stage-dialog .speaker-tag{position:absolute;top:2px;left:16px;background:linear-gradient(90deg,rgba(18,22,36,.52),rgba(18,22,36,.08));border-left:3px solid #ff88b8;border-radius:0 999px 999px 0;padding:2px 14px 2px 10px;font-size:clamp(10px,1vw,13px);font-weight:800;box-shadow:none;letter-spacing:.5px;border-top:none;border-right:none;border-bottom:none;text-shadow:0 1px 4px rgba(0,0,0,.8);}
+ .stage-dialog .dialog-text{font-size:clamp(11px,1.08vw,16px);line-height:1.55;font-weight:600;text-shadow:0 1px 4px rgba(0,0,0,.85),0 0 8px rgba(0,0,0,.45);word-break:break-word;white-space:pre-wrap;}
 .stage-choice{position:absolute;left:50%;top:15%;transform:translateX(-50%);width:72%;display:flex;flex-direction:column;gap:7px;z-index:5;}
 .choice-caption{font-size:10px;font-weight:800;color:#fff;text-align:center;background:rgba(255,92,138,.88);border-radius:999px;padding:2px 10px;align-self:center;letter-spacing:1px;}
 .choice-btn{display:flex;align-items:center;justify-content:space-between;gap:8px;width:100%;padding:9px 14px;border-radius:12px;background:rgba(255,255,255,.95);color:#3a2a55;font-size:clamp(11px,1.02vw,14.5px);font-weight:800;box-shadow:0 4px 12px rgba(20,25,70,.22);border:2px solid transparent;transition:transform .12s,background .12s,border-color .12s;}
@@ -379,7 +379,7 @@ body.ysc-dark #stSearchList button{background:#27293a !important;border-color:#3
 <header class="topbar">
   <div class="brand">
     <div class="logo">🎬</div>
-    <div><div class="brand-title">YSC 创作工坊</div><div class="brand-sub">像搭积木一样做视觉小说</div></div>
+    <div><div class="brand-title">RX 二创工坊</div><div class="brand-sub">像搭积木一样做视觉小说二创</div></div>
   </div>
   <div class="proj-name">
     <label>作品名</label>
@@ -1916,7 +1916,7 @@ function jumpToIssue(sceneId, blockId){
 }
 /* ---------- welcome ---------- */
 function openWelcome(){
-  var html = '<div class="welcome-hero"><div class="w-logo">🎬</div><div><div class="modal-title">欢迎来到 YSC 创作工坊</div><div class="modal-sub">不用写代码，像搭积木一样做自己的视觉小说二创</div></div></div>' +
+  var html = '<div class="welcome-hero"><div class="w-logo">🎬</div><div><div class="modal-title">欢迎来到 RX 二创工坊</div><div class="modal-sub">不用写代码，像搭积木一样做自己的视觉小说二创，一键直通 RX 编辑器</div></div></div>' +
     '<div class="welcome-steps">' +
       '<div class="w-step"><div class="ws-num">1</div><div class="ws-icon">🧱</div><div class="ws-title">点 / 拖积木</div><div class="ws-text">左边是彩色积木盒。点一下或拖进中间，就能加台词、立绘、背景、音乐和选择支。</div></div>' +
       '<div class="w-step"><div class="ws-num">2</div><div class="ws-icon">✏️</div><div class="ws-title">改内容</div><div class="ws-text">选中一块积木，在右边改字、换人物、选背景；上面舞台会立刻跟着变。</div></div>' +
